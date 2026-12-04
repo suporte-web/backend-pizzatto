@@ -1,3 +1,7 @@
+// AUTO-GERADO a partir da fonte canônica do backend AD.
+// SHA256 da fonte: 7947843c63d01474731d64c2be0beb212ee3a0445f723325ad4d61a8587dd1c7
+// Aliases preservam a API histórica deste backend; não definem estruturas de banco.
+
 generator client {
   provider     = "prisma-client"
   output       = "../generated/prisma"
@@ -6,1440 +10,415 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["public", "pdi"]
 }
 
-model Assinatura {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome          String
-  telefone      String?
-  email         String
-  criadoPor     String
-  caminhoImagem String?
-  createdAt     DateTime @default(now()) @db.Timestamp(6)
-  updatedAt     DateTime @default(now()) @db.Timestamp(6)
-  status        String?  @default("AGUARDANDO APROVAÇÃO")
-  motivo        String?
-  departamento  String
-  revisadoPor   String?
-}
-
-model InventarioImpressoras {
-  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  filial             String
-  marca              String
-  modelo             String
-  numeroSerie        String?
-  ip                 String
-  macLan             String
-  macWlan            String?
-  localizacao        String?
-  senhaAdministrador String?
-  etiqueta           String?
-  createdAt          DateTime @default(now()) @db.Timestamp(6)
-  updatedAt          DateTime @default(now()) @db.Timestamp(6)
-}
-
-model Mural {
-  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titulo              String
-  mensagem            String
-  caminhoImagem       String?
-  filiais             String[]
-  createdAt           DateTime           @default(now()) @db.Timestamp(6)
-  updatedAt           DateTime           @default(now()) @db.Timestamp(6)
-  ativo               Boolean            @default(true)
-  validoAte           String?
-  criadoPor           String
-  importante          Boolean            @default(false)
-  departamentoCriador String?
-  tipoMidia           String?
-  youtubeId           String?
-  youtubeUrl          String?
-  blur                Boolean            @default(false)
-  MuralComentario     MuralComentario[]
-  MuralImagem         MuralImagem[]
-  MuralLike           MuralLike[]
-  MuralVisualizado    MuralVisualizado[]
-}
-
-model Pops {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  filename     String
-  originalName String
-  mimetype     String
-  size         String
-  filePath     String
-  folder       String
-  createdAt    DateTime @default(now()) @db.Timestamp(6)
-  updatedAt    DateTime @default(now()) @db.Timestamp(6)
-  criadoPor    String?
-  departamento String?
-}
-
-model ToDo {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome           String
-  descricao      String
-  prazoLimite    String?
-  responsavel    String
-  finalizado     Boolean  @default(false)
-  dataFinalizado String?
-  createdAt      DateTime @default(now()) @db.Timestamp(6)
-  updatedAt      DateTime @default(now()) @db.Timestamp(6)
-}
-
-model audit_logs {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  acao           String
-  entidade       String
-  ipAddress      String?
-  filialEntidade String?
-  createdAt      DateTime @default(now())
-}
-
-model PlantaoConfig {
-  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt      DateTime        @default(now()) @db.Timestamp(6)
-  updatedAt      DateTime        @default(now()) @db.Timestamp(6)
-  dataJanela     String?
-  janelaFim      String
-  janelaInicio   String
-  plantonistaId  String?         @db.Uuid
-  status         String
-  diaSemana      Int?
-  deletedAt      DateTime?
-  deletedBy      String?
-  fimPlantao     DateTime?
-  inicioPlantao  DateTime?
-  PlantaoContato PlantaoContato? @relation(fields: [plantonistaId], references: [id])
-}
-
-model PlantaoContato {
-  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome          String
-  telefone      String
-  area          Area
-  createdAt     DateTime        @default(now()) @db.Timestamp(6)
-  updatedAt     DateTime        @default(now()) @db.Timestamp(6)
-  PlantaoConfig PlantaoConfig[]
-}
-
-model AssinaturaPadrao {
-  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caminhoBackground    String?
-  criadoPor            String?
-  isAtual              Boolean  @default(true)
-  createdAt            DateTime @default(now()) @db.Timestamp(6)
-  updatedAt            DateTime @default(now()) @db.Timestamp(6)
-  departamentoX        Int?
-  departamentoY        Int?
-  logoHeight           Int?
-  logoX                Int?
-  logoY                Int?
-  nomeX                Int?
-  nomeY                Int?
-  photoSize            Int?
-  photoX               Int?
-  photoY               Int?
-  telefoneX            Int?
-  telefoneY            Int?
-  departamentoCorFont  String?
-  departamentoFontSize String?
-  nomeCorFont          String?
-  nomeFontSize         String?
-  telefoneCorFont      String?
-  telefoneFontSize     String?
-}
-
-model Calendario {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome          String
-  data          String
-  horario       String
-  local         String?
-  criadoPor     String?
-  createdAt     DateTime @default(now()) @db.Timestamp(6)
-  updatedAt     DateTime @default(now()) @db.Timestamp(6)
-  descricao     String?
-  colaboradores String[]
-}
-
-model PoliticaAceites {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  colaborador String
-  dataAceite  DateTime  @default(now())
-  politicaId  String    @db.Uuid
-  createdAt   DateTime  @default(now())
-  Politicas   Politicas @relation(fields: [politicaId], references: [id])
-}
-
-model Politicas {
-  id                   String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caminhoArquivo       String?
-  nome                 String
-  descricao            String
-  responsavel          String
-  dataUpload           String?
-  criadoPor            String?
-  ativo                Boolean           @default(true)
-  liberadoVisualizacao Boolean           @default(false)
-  createdAt            DateTime          @default(now()) @db.Timestamp(6)
-  updatedAt            DateTime          @default(now()) @db.Timestamp(6)
-  departamento         String
-  tipoPolitica         String
-  versao               String            @default("1")
-  PoliticaAceites      PoliticaAceites[]
-}
-
-model MuralComentario {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  muralId      String   @db.Uuid
-  codigo       String
-  nome         String
-  comentario   String
-  createdAt    DateTime @default(now()) @db.Timestamp(6)
-  updatedAt    DateTime @default(now()) @db.Timestamp(6)
-  adObjectGuid String?
-  Mural        Mural    @relation(fields: [muralId], references: [id], onDelete: Cascade)
-
-  @@index([muralId])
-}
-
-model MuralLike {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  muralId      String   @db.Uuid
-  codigo       String
-  nome         String
-  createdAt    DateTime @default(now()) @db.Timestamp(6)
-  adObjectGuid String?
-  Mural        Mural    @relation(fields: [muralId], references: [id], onDelete: Cascade)
-
-  @@unique([muralId, codigo])
-  @@index([muralId])
-}
-
-model PaginaInstitucional {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titulo          String
-  descricao       String
-  dataAtualizacao String
-  createdAt       DateTime @default(now()) @db.Timestamp(6)
-  updatedAt       DateTime @default(now()) @db.Timestamp(6)
-  status          Boolean  @default(true)
-  arquivos        Json[]   @default([])
-}
-
-model BibliotecaMarca {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome      String
-  status    Boolean  @default(true)
-  descricao String
-  createdAt DateTime @default(now()) @db.Timestamp(6)
-  updatedAt DateTime @default(now()) @db.Timestamp(6)
-  arquivos  Json[]   @default([])
-}
-
-model Conversa {
-  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tipo                 TipoConversa
-  nome                 String?
-  chaveDireta          String?                @unique
-  criadoPorId          String                 @db.Uuid
-  ultimaMensagemEm     DateTime?
-  createdAt            DateTime               @default(now()) @db.Timestamp(6)
-  updatedAt            DateTime               @default(now()) @db.Timestamp(6)
-  UsuarioChat          UsuarioChat            @relation(fields: [criadoPorId], references: [id])
-  Mensagem             Mensagem[]
-  ParticipanteConversa ParticipanteConversa[]
-
-  @@index([criadoPorId])
-  @@index([tipo])
-  @@index([ultimaMensagemEm])
-}
-
-model Mensagem {
-  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  conversaId           String       @db.Uuid
-  remetenteId          String       @db.Uuid
-  conteudo             String?
-  createdAt            DateTime     @default(now()) @db.Timestamp(6)
-  deletedAt            DateTime?
-  updatedAt            DateTime     @default(now()) @db.Timestamp(6)
-  arquivoUrl           String?
-  mimeType             String?
-  nomeArquivo          String?
-  tamanhoBytes         Int?
-  tipo                 TipoMensagem @default(TEXTO)
-  nomeSalvo            String?
-  mensagemRespondidaId String?      @db.Uuid
-  Conversa             Conversa     @relation(fields: [conversaId], references: [id], onDelete: Cascade)
-  Mensagem             Mensagem?    @relation("MensagemToMensagem", fields: [mensagemRespondidaId], references: [id])
-  other_Mensagem       Mensagem[]   @relation("MensagemToMensagem")
-  UsuarioChat          UsuarioChat  @relation(fields: [remetenteId], references: [id])
-
-  @@index([remetenteId])
-  @@index([conversaId, createdAt])
-  @@index([mensagemRespondidaId])
-}
-
-model ParticipanteConversa {
-  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  conversaId      String      @db.Uuid
-  usuarioId       String      @db.Uuid
-  entrouEm        DateTime    @default(now())
-  ultimaLeituraEm DateTime?
-  admin           Boolean     @default(false)
-  createdAt       DateTime    @default(now()) @db.Timestamp(6)
-  updatedAt       DateTime    @default(now()) @db.Timestamp(6)
-  Conversa        Conversa    @relation(fields: [conversaId], references: [id], onDelete: Cascade)
-  UsuarioChat     UsuarioChat @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-
-  @@unique([conversaId, usuarioId])
-  @@index([conversaId])
-  @@index([usuarioId])
-}
-
-model UsuarioChat {
-  id                                     String                                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  adObjectGuid                           String                                   @unique
-  usuario                                String
-  nome                                   String
-  email                                  String?
-  empresa                                String?
-  departamento                           String?
-  telefone                               String?
-  ativo                                  Boolean                                  @default(true)
-  createdAt                              DateTime                                 @default(now()) @db.Timestamp(6)
-  updatedAt                              DateTime                                 @default(now()) @db.Timestamp(6)
-  cargo                                  String?
-  dataAdmissao                           DateTime?                                @db.Date
-  dataNascimento                         DateTime?                                @db.Date
-  dataDemissao                           DateTime?                                @db.Date
-  tipoContratacao                        TipoContratacao?
-  gestorEmail                            String?
-  gestorNome                             String?
-  gestorUsuario                          String?
-  Conversa                               Conversa[]
-  DashboardAcesso                        DashboardAcesso[]
-  Mensagem                               Mensagem[]
-  ParticipanteConversa                   ParticipanteConversa[]
-  PeriodoAquisitivoFerias                PeriodoAquisitivoFerias[]
-  RecrutamentoInternoCandidato           RecrutamentoInternoCandidato[]
-  RecrutamentoInternoCandidatoObservacao RecrutamentoInternoCandidatoObservacao[]
-
-  @@index([email])
-  @@index([nome])
-  @@index([usuario])
-  @@index([gestorUsuario])
-}
-
-model DashboardAcesso {
-  id                      String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  adObjectGuid            String
-  usuario                 String?
-  nome                    String?
-  email                   String?
-  departamento            String?
-  empresa                 String?
-  ipAddress               String?
-  userAgent               String?
-  createdAt               DateTime    @default(now()) @db.Timestamp(6)
-  dataHoraSaida           DateTime?   @db.Timestamp(6)
-  dataHoraUltimaAtividade DateTime?   @db.Timestamp(6)
-  cargo                   String?
-  UsuarioChat             UsuarioChat @relation(fields: [adObjectGuid], references: [adObjectGuid])
-
-  @@index([adObjectGuid])
-  @@index([createdAt])
-  @@index([dataHoraUltimaAtividade])
-}
-
-model LinksAcesso {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titulo    String
-  descricao String
-  tipoLink  String
-  ativo     Boolean  @default(true)
-  createdAt DateTime @default(now()) @db.Timestamp(6)
-  updatedAt DateTime @default(now()) @db.Timestamp(6)
-  link      String
-}
-
-model Missao {
-  id                    String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titulo                String
-  descricao             String       @default("")
-  tipo                  TipoMissao
-  status                StatusMissao @default(RASCUNHO)
-  pontos                Int          @default(10)
-  minimoEvidencias      Int          @default(1)
-  observacaoObrigatoria Boolean      @default(false)
-  expiraEm              DateTime     @db.Timestamp(6)
-  agendadaPara          DateTime?    @db.Timestamp(6)
-  criadoPor             String?
-  criadoPorSam          String?
-  criadoPorAdObjectGuid String?
-  preRequisitoMissaoId  String?      @db.Uuid
-  createdAt             DateTime     @default(now()) @db.Timestamp(6)
-  updatedAt             DateTime     @default(now()) @db.Timestamp(6)
-  linkAcesso            String?
-  Missao                Missao?      @relation("MissaoToMissao", fields: [preRequisitoMissaoId], references: [id])
-  other_Missao          Missao[]     @relation("MissaoToMissao")
-  Submissao             Submissao[]
-
-  @@index([agendadaPara])
-  @@index([preRequisitoMissaoId])
-  @@index([status, expiraEm])
-  @@index([tipo])
-}
-
-model MuralVisualizado {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  muralId      String   @db.Uuid
-  createdAt    DateTime @default(now()) @db.Timestamp(6)
-  adObjectGuid String?
-  codigo       String?
-  nome         String?
-  Mural        Mural    @relation(fields: [muralId], references: [id], onDelete: Cascade)
-}
-
-model Submissao {
-  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  missaoId            String                @db.Uuid
-  usuarioAdObjectGuid String
-  usuarioSam          String?
-  usuarioNome         String?
-  observacao          String                @default("")
-  status              StatusSubmissao       @default(APROVADA)
-  enviadaEm           DateTime              @default(now()) @db.Timestamp(6)
-  revisadaPor         String?
-  motivoRevisao       String?
-  revisadaEm          DateTime?             @db.Timestamp(6)
-  createdAt           DateTime              @default(now()) @db.Timestamp(6)
-  updatedAt           DateTime              @default(now()) @db.Timestamp(6)
-  Missao              Missao                @relation(fields: [missaoId], references: [id], onDelete: Cascade)
-  SubmissaoComentario SubmissaoComentario[]
-  SubmissaoDenuncia   SubmissaoDenuncia[]
-  SubmissaoFoto       SubmissaoFoto[]
-  SubmissaoReacao     SubmissaoReacao[]
-
-  @@index([enviadaEm])
-  @@index([missaoId, status])
-  @@index([usuarioAdObjectGuid, status])
-}
-
-model SubmissaoComentario {
-  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  submissaoId         String    @db.Uuid
-  usuarioAdObjectGuid String
-  usuarioSam          String?
-  usuarioNome         String?
-  comentario          String
-  deletedAt           DateTime? @db.Timestamp(6)
-  createdAt           DateTime  @default(now()) @db.Timestamp(6)
-  Submissao           Submissao @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
-
-  @@index([submissaoId, createdAt])
-  @@index([usuarioAdObjectGuid])
-}
-
-model SubmissaoDenuncia {
-  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  submissaoId         String    @db.Uuid
-  usuarioAdObjectGuid String
-  usuarioSam          String?
-  usuarioNome         String?
-  motivo              String
-  detalhes            String?
-  resolvidaPor        String?
-  resolvidaPorSam     String?
-  resolvidaEm         DateTime? @db.Timestamp(6)
-  createdAt           DateTime  @default(now()) @db.Timestamp(6)
-  Submissao           Submissao @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
-
-  @@unique([submissaoId, usuarioAdObjectGuid])
-  @@index([createdAt])
-  @@index([submissaoId, resolvidaEm])
-}
-
-model SubmissaoFoto {
-  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  submissaoId    String    @db.Uuid
-  caminhoArquivo String
-  nomeArquivo    String
-  originalName   String?
-  mimetype       String?
-  tamanhoBytes   Int?
-  posicao        Int       @default(0)
-  createdAt      DateTime  @default(now()) @db.Timestamp(6)
-  Submissao      Submissao @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
-
-  @@index([submissaoId])
-}
-
-model SubmissaoReacao {
-  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  submissaoId         String    @db.Uuid
-  usuarioAdObjectGuid String
-  usuarioSam          String?
-  usuarioNome         String?
-  emoji               String
-  createdAt           DateTime  @default(now()) @db.Timestamp(6)
-  Submissao           Submissao @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
-
-  @@unique([submissaoId, usuarioAdObjectGuid, emoji])
-  @@index([submissaoId])
-  @@index([usuarioAdObjectGuid])
-}
-
-model RecrutamentoInterno {
-  id                           String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  vaga                         String
-  descricao                    String?
-  requisitos                   String?
-  diferenciais                 String?
-  departamento                 String?
-  filial                       String?
-  modalidade                   String?
-  senioridade                  String?
-  quantidadeVagas              Int?                           @default(1)
-  dataLimite                   DateTime?
-  dataInicio                   DateTime?
-  gestorResponsavel            String?
-  emailContato                 String?
-  ativo                        Boolean                        @default(true)
-  createdAt                    DateTime                       @default(now()) @db.Timestamp(6)
-  updatedAt                    DateTime                       @default(now()) @db.Timestamp(6)
-  beneficios                   String?
-  horario                      String?
-  RecrutamentoInternoCandidato RecrutamentoInternoCandidato[]
-}
-
-model RecrutamentoInternoCandidato {
-  id                                     String                                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  recrutamentoId                         String                                   @db.Uuid
-  colaboradorId                          String                                   @db.Uuid
-  status                                 String                                   @default("PENDENTE")
-  createdAt                              DateTime                                 @default(now()) @db.Timestamp(6)
-  updatedAt                              DateTime                                 @default(now()) @db.Timestamp(6)
-  dataEntrevista                         String?
-  curriculo                              Json?
-  resumoProfissional                     String?
-  motivoReprovacao                       String?
-  UsuarioChat                            UsuarioChat                              @relation(fields: [colaboradorId], references: [id])
-  RecrutamentoInterno                    RecrutamentoInterno                      @relation(fields: [recrutamentoId], references: [id])
-  RecrutamentoInternoCandidatoObservacao RecrutamentoInternoCandidatoObservacao[]
-
-  @@unique([recrutamentoId, colaboradorId])
-}
-
-model RecrutamentoInternoCandidatoObservacao {
-  id                           String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  candidaturaId                String                       @db.Uuid
-  observacao                   String
-  createdAt                    DateTime                     @default(now()) @db.Timestamp(6)
-  criadoPorId                  String                       @db.Uuid
-  RecrutamentoInternoCandidato RecrutamentoInternoCandidato @relation(fields: [candidaturaId], references: [id], onDelete: Cascade)
-  UsuarioChat                  UsuarioChat                  @relation(fields: [criadoPorId], references: [id])
-}
-
-model MotivosReprovacao {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome      String   @unique
-  ativo     Boolean  @default(true)
-  createdAt DateTime @default(now()) @db.Timestamp(6)
-  updatedAt DateTime @default(now()) @db.Timestamp(6)
-}
-
-model AreaDashboard {
-  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome      String      @unique
-  descricao String?
-  icone     String?
-  ativo     Boolean     @default(true)
-  createdAt DateTime    @default(now())
-  updatedAt DateTime
-  Dashboard Dashboard[]
-}
-
-model Dashboard {
-  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome                  String
-  descricao             String?
-  tipo                  String                  @default("custom")
-  url                   String?
-  iframe                String?
-  criadoPor             String?
-  areaId                String                  @db.Uuid
-  ativo                 Boolean                 @default(true)
-  createdAt             DateTime                @default(now())
-  updatedAt             DateTime                @default(now()) @db.Timestamp(6)
-  AreaDashboard         AreaDashboard           @relation(fields: [areaId], references: [id], onDelete: Cascade)
-  DashboardControlador  DashboardControlador[]
-  DashboardDepartamento DashboardDepartamento[]
-  DashboardFilial       DashboardFilial[]
-  DashboardUsuario      DashboardUsuario[]
-}
-
-model DashboardControlador {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  dashboardId String    @db.Uuid
-  objectGUID  String
-  nome        String?
-  createdAt   DateTime  @default(now())
-  Dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
-
-  @@unique([dashboardId, objectGUID])
-}
-
-model DashboardDepartamento {
-  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  dashboardId  String    @db.Uuid
-  departamento String
-  createdAt    DateTime  @default(now())
-  Dashboard    Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
-
-  @@unique([dashboardId, departamento])
-}
-
-model DashboardFilial {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  dashboardId String    @db.Uuid
-  filial      String
-  createdAt   DateTime  @default(now())
-  Dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
-
-  @@unique([dashboardId, filial])
-}
-
-model DashboardUsuario {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  dashboardId String    @db.Uuid
-  objectGUID  String
-  nome        String?
-  createdAt   DateTime  @default(now())
-  Dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
-
-  @@unique([dashboardId, objectGUID])
-}
-
-model Documento {
-  id                            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome                          String
-  codigo                        String              @unique
-  setorResponsavel              String
-  categoriaId                   String              @db.Uuid
-  responsavelId                 String
-  responsavelNome               String
-  responsavelEmail              String?
-  descricao                     String?
-  dataPublicacao                DateTime            @default(now())
-  dataProximaRevisao            DateTime
-  versaoAtual                   String              @default("1.0")
-  status                        String              @default("ATIVO")
-  visibilidade                  String              @default("PUBLICO")
-  tipoRestricao                 String?
-  ativo                         Boolean             @default(true)
-  createdAt                     DateTime            @default(now())
-  updatedAt                     DateTime            @default(now()) @db.Timestamp(6)
-  confirmacaoLeituraObrigatoria Boolean             @default(false)
-  DocumentoCategoria            DocumentoCategoria  @relation(fields: [categoriaId], references: [id])
-  DocumentoAcesso               DocumentoAcesso[]
-  DocumentoFavorito             DocumentoFavorito[]
-  DocumentoLeitura              DocumentoLeitura[]
-  DocumentoVersao               DocumentoVersao[]
-}
-
-model DocumentoAcesso {
-  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  documentoId  String    @db.Uuid
-  tipo         String
-  valor        String
-  nomeExibicao String?
-  createdAt    DateTime  @default(now())
-  Documento    Documento @relation(fields: [documentoId], references: [id])
-}
-
-model DocumentoCategoria {
-  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome      String
-  ativo     Boolean     @default(true)
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @default(now()) @db.Timestamp(6)
-  Documento Documento[]
-}
-
-model DocumentoFavorito {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  documentoId   String    @db.Uuid
-  colaboradorId String    @db.Uuid
-  createdAt     DateTime  @default(now())
-  Documento     Documento @relation(fields: [documentoId], references: [id])
-
-  @@unique([documentoId, colaboradorId])
-}
-
-model DocumentoLeitura {
-  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  documentoId      String          @db.Uuid
-  versaoId         String          @db.Uuid
-  colaboradorId    String
-  colaboradorNome  String?
-  colaboradorEmail String?
-  confirmadoEm     DateTime?
-  obrigatorio      Boolean         @default(true)
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @default(now()) @db.Timestamp(6)
-  Documento        Documento       @relation(fields: [documentoId], references: [id], onDelete: Cascade)
-  DocumentoVersao  DocumentoVersao @relation(fields: [versaoId], references: [id], onDelete: Cascade)
-
-  @@unique([documentoId, versaoId, colaboradorId])
-  @@index([colaboradorId, confirmadoEm])
-  @@index([colaboradorId])
-  @@index([documentoId])
-  @@index([versaoId])
-}
-
-model DocumentoVersao {
-  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  documentoId      String             @db.Uuid
-  versao           String
-  nomeOriginal     String
-  nomeSalvo        String
-  caminho          String
-  mimeType         String
-  tamanho          Int
-  vigente          Boolean            @default(true)
-  publicadoPorId   String
-  publicadoPorNome String
-  createdAt        DateTime           @default(now())
-  DocumentoLeitura DocumentoLeitura[]
-  Documento        Documento          @relation(fields: [documentoId], references: [id], onDelete: Cascade)
-
-  @@index([documentoId])
-  @@index([documentoId, vigente])
-}
-
-model RecrutamentoInternoCasesSucesso {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titulo      String
-  descricao   String?
-  arquivos    Json?
-  ativo       Boolean  @default(true)
-  criadoPorId String?
-  criadoPor   String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now()) @db.Timestamp(6)
-
-  @@index([ativo])
-  @@index([createdAt])
-  @@index([titulo])
-}
-
-model Beneficio {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titulo    String
-  descricao String?
-  imagem    Json?
-  link      String?
-  ativo     Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @db.Timestamp(6)
-}
-
-model MuralImagem {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  muralId       String   @db.Uuid
-  caminhoImagem String?
-  ordem         Int      @default(0)
-  createdAt     DateTime @default(now()) @db.Timestamp(6)
-  Mural         Mural    @relation(fields: [muralId], references: [id], onDelete: Cascade)
-
-  @@unique([muralId, ordem])
-  @@index([muralId])
-}
-
-model CnpjConsulta {
-  id                         String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  cnpj                       String
-  consultadoEm               DateTime                 @default(now()) @db.Timestamp(6)
-  pontuacao                  Int                      @default(0)
-  resultado                  ResultadoHomologacao     @default(ANALISE_MANUAL)
-  observacao                 String?
-  createdAt                  DateTime                 @default(now()) @db.Timestamp(6)
-  updatedAt                  DateTime                 @default(now()) @db.Timestamp(6)
-  classificacao              String?
-  avaliacaoCertidoesFederais String?
-  CnpjCertidao               CnpjCertidao[]
-  CnpjDadosConsultados       CnpjDadosConsultados?
-  CnpjSimplesVerificacao     CnpjSimplesVerificacao[]
-
-  @@index([cnpj])
-  @@index([consultadoEm])
-  @@index([resultado])
-}
-
-model CnpjDadosConsultados {
-  id                      String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  consultaId              String               @unique @db.Uuid
-  consultadoPorObjectGuid String?
-  consultadoPorNome       String
-  consultadoPorUsuario    String?
-  razaoSocial             String
-  nomeFantasia            String?
-  situacaoCadastral       String?
-  dataAbertura            DateTime?            @db.Date
-  cnaePrincipalCodigo     String?
-  cnaePrincipalDescricao  String?
-  simplesNacional         String?
-  inscricaoEstadual       String?
-  logradouro              String?
-  numero                  String?
-  complemento             String?
-  bairro                  String?
-  municipio               String?
-  uf                      String?
-  cep                     String?
-  respostaOriginal        Json?
-  createdAt               DateTime             @default(now()) @db.Timestamp(6)
-  updatedAt               DateTime             @default(now()) @db.Timestamp(6)
-  capitalSocial           Decimal?             @db.Decimal(18, 2)
-  codigoNaturezaJuridica  String?
-  dataSituacaoCadastral   DateTime?            @db.Date
-  descricaoPorte          String?
-  email                   String?
-  fax                     String?
-  matrizFilial            String?
-  motivoSituacaoCadastral String?
-  naturezaJuridica        String?
-  opcaoPeloMei            Boolean?
-  opcaoPeloSimples        Boolean?
-  pais                    String?
-  porte                   String?
-  situacaoEspecial        String?
-  telefone1               String?
-  telefone2               String?
-  regimeTributario        RegimeTributarioCnpj @default(NAO_IDENTIFICADO)
-  fonteSimples            String?
-  simplesConsultadoEm     DateTime?            @db.Timestamp(6)
-  verificacaoSimples      String?
-  CnpjCnaeSecundario      CnpjCnaeSecundario[]
-  CnpjConsulta            CnpjConsulta         @relation(fields: [consultaId], references: [id], onDelete: Cascade)
-  CnpjSocio               CnpjSocio[]
-
-  @@index([consultadoPorObjectGuid])
-  @@index([consultadoPorUsuario])
-  @@index([razaoSocial])
-  @@index([situacaoCadastral])
-  @@index([cnaePrincipalCodigo])
-  @@index([uf])
-}
-
-model CnpjCertidao {
-  id                      String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  consultaId              String               @db.Uuid
-  tipo                    TipoCertidaoCnpj     @default(FEDERAL)
-  situacao                SituacaoCertidaoCnpj @default(PENDENTE)
-  nomeOriginal            String?
-  nomeSalvo               String?
-  caminho                 String?
-  mimeType                String?
-  tamanho                 Int?
-  emitidaEm               DateTime?            @db.Date
-  validaAte               DateTime?            @db.Date
-  numeroControle          String?
-  observacao              String?
-  adicionadoPorObjectGuid String?
-  adicionadoPorNome       String?
-  adicionadoPorUsuario    String?
-  createdAt               DateTime             @default(now()) @db.Timestamp(6)
-  updatedAt               DateTime             @default(now()) @db.Timestamp(6)
-  CnpjConsulta            CnpjConsulta         @relation(fields: [consultaId], references: [id], onDelete: Cascade)
-
-  @@index([consultaId])
-  @@index([situacao])
-  @@index([tipo])
-  @@index([validaAte])
-}
-
-model CnpjCnaeSecundario {
-  id                   String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  dadosConsultadosId   String               @db.Uuid
-  codigo               String
-  descricao            String
-  createdAt            DateTime             @default(now()) @db.Timestamp(6)
-  updatedAt            DateTime             @default(now()) @db.Timestamp(6)
-  CnpjDadosConsultados CnpjDadosConsultados @relation(fields: [dadosConsultadosId], references: [id], onDelete: Cascade)
-
-  @@unique([dadosConsultadosId, codigo])
-  @@index([codigo])
-}
-
-model CnpjSocio {
-  id                        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  dadosConsultadosId        String               @db.Uuid
-  nome                      String
-  documento                 String?
-  qualificacao              String?
-  codigoQualificacao        String?
-  identificadorSocio        String?
-  faixaEtaria               String?
-  dataEntradaSociedade      DateTime?            @db.Date
-  nomeRepresentante         String?
-  documentoRepresentante    String?
-  qualificacaoRepresentante String?
-  pais                      String?
-  createdAt                 DateTime             @default(now()) @db.Timestamp(6)
-  updatedAt                 DateTime             @default(now()) @db.Timestamp(6)
-  CnpjDadosConsultados      CnpjDadosConsultados @relation(fields: [dadosConsultadosId], references: [id], onDelete: Cascade)
-
-  @@index([dadosConsultadosId])
-  @@index([nome])
-}
-
-model FotoPerfilWhatsapp {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome          String
-  email         String
-  criadoPor     String
-  caminhoImagem String?
-  status        String?  @default("AGUARDANDO APROVAÇÃO")
-  motivo        String?
-  createdAt     DateTime @default(now()) @db.Timestamp(6)
-  updatedAt     DateTime @default(now()) @db.Timestamp(6)
-  revisadoPor   String?
-}
-
-model FotoPerfilWhatsappPadrao {
-  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  caminhoBackground     String?
-  photoX                Int?
-  photoY                Int?
-  nomeX                 Int?
-  nomeY                 Int?
-  nomeCorFont           String?
-  nomeFontSize          String?
-  logoX                 Int?
-  logoY                 Int?
-  logoHeight            Int?
-  criadoPor             String?
-  isAtual               Boolean  @default(false)
-  createdAt             DateTime @default(now()) @db.Timestamp(6)
-  updatedAt             DateTime @default(now()) @db.Timestamp(6)
-  photoHeight           Int?
-  photoWidth            Int?
-  descricao             String?
-  disponivelParaEscolha Boolean  @default(true)
-  nome                  String?
-  ordem                 Int      @default(0)
-}
-
-model Licenca {
-  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome                  String
-  codigo                String?
-  filialId              String          @db.Uuid
-  responsavelId         String?
-  responsavelNome       String?
-  responsavelEmail      String?
-  descricao             String?
-  dataPublicacao        DateTime        @default(now())
-  dataProximaRevisao    DateTime?
-  versaoAtual           String          @default("1.0")
-  status                String          @default("VALIDA")
-  ativo                 Boolean         @default(true)
-  createdAt             DateTime        @default(now())
-  updatedAt             DateTime        @default(now()) @db.Timestamp(6)
-  orgao                 String?
-  diasNotificacaoAntes  Int[]           @default([90, 60, 30, 15, 7, 3, 1, 0])
-  diasNotificacaoDepois Int[]           @default([1, 3, 7, 15, 30])
-  LicencaFilial         LicencaFilial   @relation(fields: [filialId], references: [id])
-  LicencaVersao         LicencaVersao[]
-}
-
-model LicencaFilial {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome      String
-  cnpj      String
-  ativo     Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now()) @db.Timestamp(6)
-  Licenca   Licenca[]
-}
-
-model LicencaVersao {
-  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  licencaId        String   @db.Uuid
-  versao           String
-  nomeOriginal     String
-  nomeSalvo        String
-  caminho          String
-  mimeType         String
-  tamanho          Int
-  vigente          Boolean  @default(true)
-  publicadoPorId   String
-  publicadoPorNome String
-  createdAt        DateTime @default(now())
-  Licenca          Licenca  @relation(fields: [licencaId], references: [id], onDelete: Cascade)
-
-  @@index([licencaId])
-  @@index([licencaId, vigente])
-}
-
-model AniversariantesPj {
-  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome           String
-  dataNascimento String
-  filial         String
-  ativo          Boolean @default(true)
-
-  @@unique([nome, dataNascimento, filial])
-}
-
-model FeedComentario {
-  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  publicacaoId       String               @db.Uuid
-  adObjectGuid       String
-  autorNome          String
-  autorFoto          String?
-  texto              String
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @default(now()) @db.Timestamp(6)
-  ativo              Boolean              @default(true)
-  FeedPublicacao     FeedPublicacao       @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
-  FeedComentarioLike FeedComentarioLike[]
-
-  @@index([createdAt])
-  @@index([publicacaoId])
-}
-
-model FeedCurtida {
-  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  publicacaoId   String         @db.Uuid
-  adObjectGuid   String
-  usuarioNome    String
-  createdAt      DateTime       @default(now())
-  autorFoto      String?
-  FeedPublicacao FeedPublicacao @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
-
-  @@unique([publicacaoId, adObjectGuid])
-  @@index([publicacaoId])
-}
-
-model FeedMidia {
-  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  publicacaoId   String         @db.Uuid
-  tipo           FeedTipoMidia
-  url            String
-  nomeOriginal   String?
-  mimeType       String?
-  tamanho        Int?
-  ordem          Int            @default(0)
-  createdAt      DateTime       @default(now())
-  FeedPublicacao FeedPublicacao @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
-
-  @@index([publicacaoId])
-}
-
-model FeedPublicacao {
-  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  adObjectGuid          String
-  autorNome             String
-  autorEmail            String?
-  autorFoto             String?
-  departamento          String?
-  texto                 String?
-  createdAt             DateTime                @default(now())
-  updatedAt             DateTime                @default(now()) @db.Timestamp(6)
-  ativo                 Boolean                 @default(true)
-  FeedComentario        FeedComentario[]
-  FeedCurtida           FeedCurtida[]
-  FeedMidia             FeedMidia[]
-  FeedPublicacaoHashtag FeedPublicacaoHashtag[]
-
-  @@index([adObjectGuid])
-  @@index([createdAt])
-}
-
-model FeedComentarioLike {
-  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  comentarioId   String         @db.Uuid
-  adObjectGuid   String
-  usuarioNome    String
-  createdAt      DateTime       @default(now())
-  autorFoto      String?
-  FeedComentario FeedComentario @relation(fields: [comentarioId], references: [id], onDelete: Cascade)
-
-  @@unique([comentarioId, adObjectGuid])
-  @@index([comentarioId])
-}
-
-model SaudeEmDia {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titulo    String
-  descricao String?
-  imagem    Json?
-  link      String?
-  ativo     Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @db.Timestamp(6)
-}
-
-model SegurancaEmAcao {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  titulo    String
-  descricao String?
-  imagem    Json?
-  link      String?
-  ativo     Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @db.Timestamp(6)
-}
-
-model FeedHashtag {
-  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome                  String                  @unique
-  slug                  String                  @unique
-  createdAt             DateTime                @default(now())
-  updatedAt             DateTime                @default(now()) @db.Timestamp(6)
-  FeedPublicacaoHashtag FeedPublicacaoHashtag[]
-}
-
-model FeedPublicacaoHashtag {
-  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  publicacaoId   String         @db.Uuid
-  hashtagId      String         @db.Uuid
-  FeedHashtag    FeedHashtag    @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
-  FeedPublicacao FeedPublicacao @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
-
-  @@unique([publicacaoId, hashtagId])
-  @@index([hashtagId])
-  @@index([publicacaoId])
-}
-
-model Feriado {
-  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome        String
-  dataFeriado DateTime        @db.Date
-  tipoFeriado TipoFeriado
-  ativo       Boolean         @default(true)
-  observacao  String?
-  filiais     FilialFeriado[]
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @default(now()) @db.Timestamp(6)
-  recorrente  Boolean         @default(false)
-
-  @@index([dataFeriado])
-  @@index([tipoFeriado])
-}
-
-model DocumentoFerias {
-  id                    String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  parcelaId             String              @db.Uuid
-  tipoDocumento         TipoDocumentoFerias
-  nomeArquivo           String
-  arquivoUrl            String
-  mimeType              String?
-  tamanho               Int?
-  geradoAutomaticamente Boolean             @default(false)
-  disponibilizadoEm     DateTime?
-  assinadoEm            DateTime?
-  uploadedPorUsuario    String?
-  uploadedPorNome       String?
-  createdAt             DateTime            @default(now())
-  updatedAt             DateTime            @default(now()) @db.Timestamp(6)
-  ParcelaFerias         ParcelaFerias       @relation(fields: [parcelaId], references: [id], onDelete: Cascade)
-
-  @@index([parcelaId])
-  @@index([tipoDocumento])
-}
-
-model HistoricoSolicitacaoFerias {
-  id                 String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  solicitacaoId      String                    @db.Uuid
-  tipoEvento         TipoEventoHistoricoFerias
-  descricao          String?
-  statusAnterior     String?
-  statusNovo         String?
-  responsavelUsuario String?
-  responsavelNome    String?
-  responsavelEmail   String?
-  dadosAnteriores    Json?
-  dadosNovos         Json?
-  ipAddress          String?
-  createdAt          DateTime                  @default(now())
-  SolicitacaoFerias  SolicitacaoFerias         @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
-
-  @@index([createdAt])
-  @@index([solicitacaoId])
-  @@index([tipoEvento])
-}
-
-model ParcelaFerias {
-  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  solicitacaoId      String              @db.Uuid
-  ordem              Int
-  quantidadeDias     Int
-  dataInicio         DateTime            @db.Date
-  dataFim            DateTime            @db.Date
-  dataRetorno        DateTime            @db.Date
-  status             StatusParcelaFerias @default(AGUARDANDO_APROVACAO)
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @default(now()) @db.Timestamp(6)
-  aprovadoEm         DateTime?
-  aprovadoPorEmail   String?
-  aprovadoPorNome    String?
-  aprovadoPorUsuario String?
-  DocumentoFerias    DocumentoFerias[]
-  SolicitacaoFerias  SolicitacaoFerias   @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
-
-  @@unique([solicitacaoId, ordem])
-  @@index([dataFim])
-  @@index([dataInicio])
-  @@index([solicitacaoId])
-  @@index([status])
-}
-
-model PeriodoAquisitivoFerias {
-  id                    String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  usuarioId             String                        @db.Uuid
-  anoVigencia           Int
-  dataInicioAquisitivo  DateTime                      @db.Date
-  dataFimAquisitivo     DateTime                      @db.Date
-  dataLimiteConcessivo  DateTime                      @db.Date
-  quantidadeDiasDireito Int                           @default(30)
-  diasUtilizados        Int                           @default(0)
-  diasVendidos          Int                           @default(0)
-  status                StatusPeriodoAquisitivoFerias @default(DISPONIVEL)
-  alerta90EnviadoEm     DateTime?
-  alerta60EnviadoEm     DateTime?
-  createdAt             DateTime                      @default(now())
-  updatedAt             DateTime                      @default(now()) @db.Timestamp(6)
-  UsuarioChat           UsuarioChat                   @relation(fields: [usuarioId], references: [id])
-  SolicitacaoFerias     SolicitacaoFerias[]
-
-  @@unique([usuarioId, anoVigencia])
-  @@index([anoVigencia])
-  @@index([dataLimiteConcessivo])
-  @@index([status])
-  @@index([usuarioId])
-}
-
-model SolicitacaoFerias {
-  id                         String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  periodoAquisitivoId        String                       @db.Uuid
-  modalidade                 ModalidadeFerias
-  quantidadeDiasFerias       Int
-  quantidadeDiasVendidos     Int                          @default(0)
-  status                     StatusSolicitacaoFerias      @default(AGUARDANDO_APROVACAO)
-  empresa                    String?
-  cargo                      String?
-  tipoContratacao            TipoContratacao?
-  gestorUsuario              String?
-  gestorNome                 String?
-  gestorEmail                String?
-  aprovadoPorUsuario         String?
-  aprovadoPorNome            String?
-  aprovadoPorEmail           String?
-  aprovadoEm                 DateTime?
-  motivoReprovacao           String?
-  motivoCancelamento         String?
-  createdAt                  DateTime                     @default(now())
-  updatedAt                  DateTime                     @default(now()) @db.Timestamp(6)
-  HistoricoSolicitacaoFerias HistoricoSolicitacaoFerias[]
-  ParcelaFerias              ParcelaFerias[]
-  PeriodoAquisitivoFerias    PeriodoAquisitivoFerias      @relation(fields: [periodoAquisitivoId], references: [id])
-
-  @@index([createdAt])
-  @@index([periodoAquisitivoId])
-  @@index([status])
-}
-
-model CnpjSimplesVerificacao {
-  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  consultaId     String?       @db.Uuid
-  cnpj           String        @db.VarChar(14)
-  optanteSimples Boolean?
-  optanteMei     Boolean?
-  fonte          String
-  confirmadoEm   DateTime      @db.Timestamp(6)
-  confirmadoPor  String
-  evidenciaUrl   String?
-  observacao     String?
-  createdAt      DateTime      @default(now()) @db.Timestamp(6)
-  CnpjConsulta   CnpjConsulta? @relation(fields: [consultaId], references: [id])
-
-  @@index([cnpj, confirmadoEm])
-  @@index([confirmadoEm])
-  @@index([consultaId])
-}
-
-model VeiculoProprietario {
-  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  placa                String   @unique
-  nome                 String
-  cnpjCpf              String
-  modalidade           String?
-  situacao             String?
-  createdAt            DateTime @default(now()) @db.Timestamp(6)
-  updatedAt            DateTime @default(now()) @db.Timestamp(6)
-  classificacaoVeiculo String?
-}
-
-model AvaliacaoFornecedores {
-  id                  String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  razaoSocial         String
-  cnpj                String
-  categoria           String?
-  setorResponsavel    String?
-  anoReferencia       Int
-  qualidade           Int?
-  prazoOtd            Int?
-  preco               Int?
-  atendimento         Int?
-  condicoesComerciais Int?
-  documentacaoFiscal  Int?
-  flexibilidade       Int?
-  posVenda            Int?
-  notaFinal           Decimal?                          @db.Decimal(4, 2)
-  classificacao       ClassificacaoAvaliacaoFornecedor?
-  planoAcao           String?
-  observacoes         String?
-  avaliadoPorNome     String?
-  avaliadoPorUsuario  String?
-  avaliadoPorGuid     String?
-  ativo               Boolean                           @default(true)
-  createdAt           DateTime                          @default(now()) @db.Timestamp(6)
-  updatedAt           DateTime                          @default(now()) @db.Timestamp(6)
-  status              StatusAvaliacaoFornecedor         @default(PENDENTE)
-
-  @@unique([cnpj, anoReferencia])
-  @@index([anoReferencia])
-  @@index([categoria])
-  @@index([classificacao])
-  @@index([cnpj])
-  @@index([createdAt])
-  @@index([setorResponsavel])
-  @@index([status])
-}
-
-model ContasEmail {
-  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome         String
-  email        String
-  senha        String
-  tipoConta    TipoContaEmail @default(OUTRO)
-  plataforma   String?
-  finalidade   String?
-  empresa      String?
-  departamento String?
-  responsavel  String?
-  urlAcesso    String?
-  observacoes  String?
-  ativo        Boolean        @default(true)
-  criadoEm     DateTime       @default(now())
-  atualizadoEm DateTime       @default(now())
-
-  @@index([ativo])
-  @@index([email])
-  @@index([tipoConta])
-}
-
-model Gestores {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  adObjectGuid String   @unique
-  nome         String
-  departamento String?
-  cargo        String?
-  email        String?
-  filial       String?
-  recebeEmail  String   @default("SIM")
-  ativo        Boolean  @default(true)
-  createdAt    DateTime @default(now()) @db.Timestamp(6)
-  updatedAt    DateTime @default(now()) @db.Timestamp(6)
-
-  @@index([ativo])
-  @@index([filial])
-  @@index([recebeEmail])
-}
-
-model FeriadoNotificacaoEnvio {
-  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  chave        String    @unique
-  feriadoId    String    @db.Uuid
-  gestorId     String    @db.Uuid
-  nomeFeriado  String
-  dataFeriado  DateTime  @db.Date
-  destinatario String
-  assunto      String
-  status       String    @default("PROCESSANDO")
-  detalhe      String?
-  enviadoEm    DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @default(now()) @db.Timestamp(6)
-
-  @@unique([feriadoId, dataFeriado, gestorId])
-  @@index([createdAt])
-}
-
-enum Area {
-  Sistemas
-  Infra
-}
-
-enum TipoConversa {
-  DIRETA
-  GRUPO
-}
-
-enum TipoMensagem {
-  TEXTO
-  IMAGEM
-  ARQUIVO
-}
-
-enum StatusMissao {
-  RASCUNHO
-  PUBLICADA
-  ENCERRADA
-  ARQUIVADA
-}
-
-enum StatusSubmissao {
-  APROVADA
-  REPROVADA
-  EXCLUIDA
-  PENDENTE
-}
+enum PdiModalidade {
+  TECNICO_CARGO_ATUAL
+  EVOLUCAO_TECNICA
+  EVOLUCAO_GESTAO
 
-enum TipoMissao {
-  UNICA
-  DIARIA
-  SEMANAL
+  @@schema("pdi")
 }
 
-enum ResultadoHomologacao {
-  APROVADO
-  APROVADO_COM_RESSALVAS
-  ANALISE_MANUAL
+enum PdiStatus {
+  ABERTO
+  CONCLUIDO
   REPROVADO
+  CANCELADO
+
+  @@schema("pdi")
 }
 
-enum SituacaoCertidaoCnpj {
+enum PdiStatusEtapa {
   PENDENTE
-  NEGATIVA
-  POSITIVA_COM_EFEITO_NEGATIVA
-  POSITIVA
-  VENCIDA
+  EM_ANDAMENTO
+  CONCLUIDA
+  NAO_APLICAVEL
+
+  @@schema("pdi")
 }
 
-enum TipoCertidaoCnpj {
-  FEDERAL
-  ESTADUAL
-  MUNICIPAL
-  TRABALHISTA
-  FGTS
-  OUTRA
+enum PdiResponsavelEtapa {
+  SUPERIOR
+  GESTOR
+  TD
+  GESTOR_TD
+
+  @@schema("pdi")
+}
+
+enum PdiStatusAcao {
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+
+  @@schema("pdi")
+}
+
+enum PdiTipoQuestionario {
+  FEEDBACK
+  DISC
+  CULTURAL
+  APL
+
+  @@schema("pdi")
+}
+
+enum PdiTipoPergunta {
+  TEXTO
+  NUMERO
+  BOOLEANO
+  ESCALA
+  SELECAO_UNICA
+  SELECAO_MULTIPLA
+
+  @@schema("pdi")
+}
+
+enum PdiMomentoAvaliacao {
+  INICIAL
+  FINAL
+
+  @@schema("pdi")
+}
+
+enum PdiStatusAvaliacao {
+  RASCUNHO
+  CONCLUIDA
+
+  @@schema("pdi")
+}
+
+enum PdiDecisaoParecer {
+  APROVADO
+  REPROVADO
+  REPLANEJAR
+
+  @@schema("pdi")
+}
+
+enum PdiDecisaoPromocao {
+  PENDENTE
+  SOLICITAR
+  NAO_SOLICITAR
+
+  @@schema("pdi")
+}
+
+model PdiPlano {
+  id                       String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  colaboradorId            String              @db.Uuid
+  modalidade               PdiModalidade
+  status                   PdiStatus           @default(ABERTO)
+  objetivo                 String
+  justificativa            String
+  cargoPretendido          String?
+  colaboradorNomeAbertura   String
+  cargoAbertura            String?
+  departamentoAbertura     String?
+  empresaAbertura           String?
+  regional                 String?
+  cidade                   String?
+  gestorUsuarioAbertura     String?
+  gestorNomeAbertura        String?
+  gestorEmailAbertura       String?
+  criadoPorUsuario         String
+  superiorManualId         String?             @db.Uuid
+  superiorManualGestorUsuario String?
+  prazoFinal               DateTime?           @db.Date
+  prazoDefinidoPorUsuario   String?
+  prazoDefinidoEm           DateTime?           @db.Timestamptz(6)
+  motivoAlteracaoPrazo      String?
+  encerradoEm              DateTime?           @db.Timestamptz(6)
+  motivoEncerramento       String?
+  decisaoPromocao           PdiDecisaoPromocao  @default(PENDENTE)
+  decisaoPromocaoEm         DateTime?           @db.Timestamptz(6)
+  decisaoPromocaoPorUsuario String?
+  anteriorId               String?             @unique @db.Uuid
+  motivoReplanejamento     String?
+  createdAt                DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt                DateTime            @default(now()) @updatedAt @db.Timestamptz(6)
+
+  colaborador     UsuarioChat          @relation(fields: [colaboradorId], references: [id], onDelete: Restrict)
+  superiorManual  UsuarioChat?         @relation("PdiSuperiorManual", fields: [superiorManualId], references: [id], onDelete: Restrict)
+  anterior        PdiPlano?            @relation("PdiReplanejamento", fields: [anteriorId], references: [id], onDelete: Restrict)
+  replanejamento  PdiPlano?            @relation("PdiReplanejamento")
+  etapas          PdiEtapa[]
+  acoes           PdiAcao[]
+  acompanhamentos PdiAcompanhamento[]
+  avaliacoes      PdiAvaliacao[]
+  promocaoZeev    PdiPromocaoZeev?
+  anexos          PdiAnexo[]
+  pareceres       PdiParecer[]
+  historicos      PdiHistorico[]
+
+  // A migration mantém um índice único parcial para um único PDI aberto por colaborador.
+  @@index([colaboradorId, createdAt])
+  @@index([status, prazoFinal])
+  @@index([superiorManualId, status])
+  @@schema("pdi")
+}
+
+model PdiEtapa {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pdiId         String               @db.Uuid
+  numero        Int
+  titulo        String
+  responsavel   PdiResponsavelEtapa
+  status        PdiStatusEtapa       @default(PENDENTE)
+  iniciadaEm    DateTime?            @db.Timestamptz(6)
+  concluidaEm   DateTime?            @db.Timestamptz(6)
+  atualizadaPor String?
+  registro      Json?
+  createdAt     DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
+
+  plano PdiPlano @relation(fields: [pdiId], references: [id], onDelete: Restrict)
+
+  @@unique([pdiId, numero])
+  @@index([status])
+  @@schema("pdi")
+}
+
+model PdiAcao {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pdiId               String        @db.Uuid
+  titulo              String
+  descricao           String?
+  competencia         String?
+  resultadoEsperado   String?
+  responsavelUsuario  String?
+  responsavelNome     String?
+  prazo               DateTime?     @db.Date
+  status              PdiStatusAcao @default(PENDENTE)
+  concluidaEm         DateTime?     @db.Timestamptz(6)
+  criadoPorUsuario    String
+  atualizadoPorUsuario String?
+  createdAt           DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+
+  plano           PdiPlano             @relation(fields: [pdiId], references: [id], onDelete: Restrict)
+  acompanhamentos PdiAcompanhamento[]
+
+  @@unique([id, pdiId])
+  @@index([pdiId, status])
+  @@schema("pdi")
+}
+
+model PdiAcompanhamento {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pdiId             String   @db.Uuid
+  acaoId            String?  @db.Uuid
+  dataConversa      DateTime @db.Date
+  feedback          String
+  evolucaoObservada String?
+  pendencias        String?
+  consideracoes     String?
+  registradoPorUsuario String
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+
+  plano PdiPlano @relation(fields: [pdiId], references: [id], onDelete: Restrict)
+  acao  PdiAcao? @relation(fields: [acaoId, pdiId], references: [id, pdiId], onDelete: Restrict)
+
+  @@index([pdiId, dataConversa])
+  @@schema("pdi")
+}
+
+model PdiQuestionario {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tipo           PdiTipoQuestionario
+  versao         Int
+  titulo         String
+  descricao      String?
+  configuracao   Json?
+  publicadoEm    DateTime?            @db.Timestamptz(6)
+  criadoPorUsuario String
+  createdAt      DateTime             @default(now()) @db.Timestamptz(6)
+
+  perguntas  PdiPergunta[]
+  avaliacoes PdiAvaliacao[]
+  registrosRealizados PdiRegistroAvaliacao[]
+
+  @@unique([tipo, versao])
+  @@unique([id, tipo])
+  @@schema("pdi")
+}
+
+model PdiPergunta {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionarioId String           @db.Uuid
+  ordem          Int
+  enunciado      String
+  tipo           PdiTipoPergunta
+  obrigatoria    Boolean          @default(true)
+  configuracao   Json?
+
+  questionario PdiQuestionario   @relation(fields: [questionarioId], references: [id], onDelete: Restrict)
+  alternativas PdiAlternativa[]
+  respostas    PdiResposta[]
+
+  @@unique([questionarioId, ordem])
+  @@unique([id, questionarioId])
+  @@schema("pdi")
+}
+
+model PdiAlternativa {
+  id         String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  perguntaId String @db.Uuid
+  ordem      Int
+  rotulo     String
+  valor      Json?
+
+  pergunta PdiPergunta @relation(fields: [perguntaId], references: [id], onDelete: Restrict)
+
+  @@unique([perguntaId, ordem])
+  @@schema("pdi")
+}
+
+model PdiAvaliacao {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pdiId                String              @db.Uuid
+  questionarioId       String              @db.Uuid
+  tipo                 PdiTipoQuestionario
+  momento              PdiMomentoAvaliacao
+  status               PdiStatusAvaliacao   @default(RASCUNHO)
+  avaliacaoInicialId   String?             @unique @db.Uuid
+  registroOrigemId     String?             @db.Uuid
+  resultado            Json?
+  observacoes          String?
+  concluidaEm          DateTime?           @db.Timestamptz(6)
+  responsavelUsuario   String
+  createdAt            DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime            @default(now()) @updatedAt @db.Timestamptz(6)
+
+  plano          PdiPlano        @relation(fields: [pdiId], references: [id], onDelete: Restrict)
+  questionario   PdiQuestionario @relation(fields: [questionarioId, tipo], references: [id, tipo], onDelete: Restrict)
+  inicial        PdiAvaliacao?   @relation("PdiComparativo", fields: [avaliacaoInicialId, pdiId, questionarioId], references: [id, pdiId, questionarioId], onDelete: Restrict)
+  final          PdiAvaliacao?   @relation("PdiComparativo")
+  respostas      PdiResposta[]
+  registroOrigem PdiRegistroAvaliacao? @relation(fields: [registroOrigemId, questionarioId], references: [id, questionarioId], onDelete: Restrict)
+
+  @@unique([pdiId, tipo, momento])
+  @@unique([id, pdiId, questionarioId])
+  @@unique([id, questionarioId])
+  @@unique([avaliacaoInicialId, pdiId, questionarioId])
+  @@schema("pdi")
+}
+
+model PdiResposta {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  avaliacaoId    String   @db.Uuid
+  perguntaId     String   @db.Uuid
+  questionarioId String   @db.Uuid
+  valor          Json
+  registradoPorUsuario String
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  avaliacao PdiAvaliacao @relation(fields: [avaliacaoId, questionarioId], references: [id, questionarioId], onDelete: Restrict)
+  pergunta  PdiPergunta  @relation(fields: [perguntaId, questionarioId], references: [id, questionarioId], onDelete: Restrict)
+
+  @@unique([avaliacaoId, perguntaId])
+  @@schema("pdi")
+}
+
+model PdiRegistroAvaliacao {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  colaboradorId        String              @db.Uuid
+  questionarioId       String              @db.Uuid
+  tipo                 PdiTipoQuestionario
+  respostas            Json
+  resultado            Json?
+  observacoes          String?
+  concluidaEm          DateTime            @default(now()) @db.Timestamptz(6)
+  registradoPorUsuario String
+
+  colaborador  UsuarioChat     @relation(fields: [colaboradorId], references: [id], onDelete: Restrict)
+  questionario PdiQuestionario @relation(fields: [questionarioId, tipo], references: [id, tipo], onDelete: Restrict)
+  vinculosPdi   PdiAvaliacao[]
+
+  @@unique([id, questionarioId])
+  @@index([colaboradorId, tipo, concluidaEm])
+  @@schema("pdi")
+}
+
+model PdiPromocaoZeev {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pdiId             String   @unique @db.Uuid
+  processoId        Int
+  status            String   @default("RASCUNHO")
+  versao            Int      @default(1)
+  dados             Json
+  gestorUsuario     String
+  gestorNome        String
+  gestorEmail       String
+  gestorZeevId      Int
+  instanciaId       Int?     @unique
+  tentativaId       String?  @db.Uuid
+  erro              String?
+  envioIniciadoEm   DateTime? @db.Timestamptz(6)
+  enviadoEm         DateTime? @db.Timestamptz(6)
+  situacaoZeev      Json?
+  consultadoEm      DateTime? @db.Timestamptz(6)
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  plano PdiPlano @relation(fields: [pdiId], references: [id], onDelete: Restrict)
+
+  @@index([status, envioIniciadoEm])
+  @@schema("pdi")
+}
+
+model PdiAnexo {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pdiId               String   @db.Uuid
+  nomeOriginal        String
+  chaveArmazenamento  String   @unique
+  mimeType            String
+  tamanhoBytes        Int
+  descricao           String?
+  enviadoPorUsuario   String
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+
+  plano PdiPlano @relation(fields: [pdiId], references: [id], onDelete: Restrict)
+
+  @@index([pdiId, createdAt])
+  @@schema("pdi")
+}
+
+model PdiParecer {
+  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pdiId               String           @db.Uuid
+  decisao             PdiDecisaoParecer
+  justificativa       String
+  competenciasDesenvolvidas String?
+  recomendacoes       String?
+  registradoPorUsuario String
+  createdAt           DateTime         @default(now()) @db.Timestamptz(6)
+
+  plano PdiPlano @relation(fields: [pdiId], references: [id], onDelete: Restrict)
+
+  @@index([pdiId, createdAt])
+  @@schema("pdi")
+}
+
+model PdiHistorico {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pdiId                String   @db.Uuid
+  tipo                 String
+  descricao            String
+  responsavelUsuario   String
+  motivo               String?
+  dadosAnteriores      Json?
+  dadosNovos           Json?
+  createdAt            DateTime @default(now()) @db.Timestamptz(6)
+
+  plano PdiPlano @relation(fields: [pdiId], references: [id], onDelete: Restrict)
+
+  @@index([pdiId, createdAt])
+  @@schema("pdi")
 }
 
 enum RegimeTributarioCnpj {
@@ -1449,31 +428,16 @@ enum RegimeTributarioCnpj {
   LUCRO_REAL
   LUCRO_ARBITRADO
   NAO_IDENTIFICADO
+
+  @@schema("public")
 }
 
 enum FeedTipoMidia {
   IMAGEM
   VIDEO
   ARQUIVO
-}
 
-enum FilialFeriado {
-  Campina_Grande         @map("Campina Grande")
-  CEP_Port_o             @map("CEP Portão")
-  Costeira
-  COP___Boticario        @map("COP - Boticario")
-  Matriz
-  Araraquara
-  Guarulhos
-  Cama_ari               @map("Camaçari")
-  Feira_de_Santana       @map("Feira de Santana")
-  S_o_Gon_alo_dos_Campos @map("São Gonçalo dos Campos")
-  Varginha
-  Campo_Grande           @map("Campo Grande")
-  Serra
-  Registro
-  Itupeva
-  Louveira
+  @@schema("public")
 }
 
 enum TipoFeriado {
@@ -1482,6 +446,36 @@ enum TipoFeriado {
   MUNICIPAL
   EMPRESA
   PONTO_FACULTATIVO
+
+  @@schema("public")
+}
+
+enum FilialFeriado {
+  Campina_Grande          @map("Campina Grande")
+  CEP_Port_o              @map("CEP Portão")
+  Costeira                @map("Costeira")
+  COP___Boticario           @map("COP - Boticario")
+  Matriz                  @map("Matriz")
+  Araraquara              @map("Araraquara")
+  Guarulhos               @map("Guarulhos")
+  Cama_ari                @map("Camaçari")
+  Feira_de_Santana        @map("Feira de Santana")
+  S_o_Gon_alo_dos_Campos  @map("São Gonçalo dos Campos")
+  Varginha                @map("Varginha")
+  Campo_Grande            @map("Campo Grande")
+  Serra                   @map("Serra")
+  Registro                @map("Registro")
+  Itupeva                 @map("Itupeva")
+  Louveira                @map("Louveira")
+
+  @@schema("public")
+}
+
+enum TipoContratacao {
+  CLT
+  PJ
+
+  @@schema("public")
 }
 
 enum ModalidadeFerias {
@@ -1492,10 +486,36 @@ enum ModalidadeFerias {
   DIAS_20_10_VENDIDOS
   DIAS_15_10_5
   DIAS_20_5_5
+
+  @@schema("public")
+}
+
+enum StatusPeriodoAquisitivoFerias {
+  EM_AQUISICAO
+  DISPONIVEL
+  PROGRAMADO
+  EM_ANDAMENTO
+  CONCLUIDO
+  VENCIDO
+
+  @@schema("public")
+}
+
+enum StatusSolicitacaoFerias {
+  AGUARDANDO_APROVACAO
+  APROVADO_PARCIALMENTE
+  APROVADO
+  REPROVADO
+  CANCELADO
+  EM_ANDAMENTO
+  CONCLUIDO
+
+  @@schema("public")
 }
 
 enum StatusParcelaFerias {
   AGUARDANDO_APROVACAO
+  APROVADO_PARCIALMENTE
   APROVADO
   REPROVADO
   DOCUMENTO_DISPONIVEL
@@ -1503,37 +523,16 @@ enum StatusParcelaFerias {
   EM_FERIAS
   FERIAS_RETIRADAS
   CANCELADO
-  APROVADO_PARCIALMENTE
-}
 
-enum StatusPeriodoAquisitivoFerias {
-  DISPONIVEL
-  PROGRAMADO
-  EM_ANDAMENTO
-  CONCLUIDO
-  VENCIDO
-  EM_AQUISICAO
-}
-
-enum StatusSolicitacaoFerias {
-  AGUARDANDO_APROVACAO
-  APROVADO
-  REPROVADO
-  CANCELADO
-  EM_ANDAMENTO
-  CONCLUIDO
-  APROVADO_PARCIALMENTE
-}
-
-enum TipoContratacao {
-  CLT
-  PJ
+  @@schema("public")
 }
 
 enum TipoDocumentoFerias {
   AVISO_FERIAS
   AVISO_FERIAS_ASSINADO
   OUTRO
+
+  @@schema("public")
 }
 
 enum TipoEventoHistoricoFerias {
@@ -1547,19 +546,88 @@ enum TipoEventoHistoricoFerias {
   DOCUMENTO_ASSINADO
   ALERTA_90_DIAS
   ALERTA_60_DIAS
+
+  @@schema("public")
 }
 
-enum ClassificacaoAvaliacaoFornecedor {
-  EXCELENTE
-  BOM
-  REGULAR
-  RUIM
-  CRITICO
+model Mural {
+    id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+    titulo              String
+    mensagem            String
+    caminhoImagem       String?
+    ativo               Boolean         @default(true)
+    validoAte           String?
+    criadoPor           String
+    importante          Boolean         @default(false)
+    departamentoCriador String?
+    tipoMidia           String?
+    youtubeUrl          String?
+    youtubeId           String?
+    blur                Boolean         @default(false)
+
+    filiais             String[]
+    MuralLike               MuralLike[]
+    MuralComentario         MuralComentario[]
+    MuralVisualizado        MuralVisualizado[]
+    MuralImagem         MuralImagem[]
+
+    createdAt           DateTime        @default(now()) @map("createdAt") @db.Timestamp(6)
+    updatedAt           DateTime        @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("Mural")
+
+  @@schema("public")
 }
 
-enum StatusAvaliacaoFornecedor {
-  PENDENTE
-  CONCLUIDA
+model audit_logs {
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+  acao              String
+  entidade          String
+  ipAddress         String?
+  filialEntidade    String?
+
+  createdAt         DateTime    @default(now())
+
+  @@map("audit_logs")
+
+  @@schema("public")
+}
+
+model Assinatura {
+    id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+    nome            String
+    departamento    String
+    telefone        String?
+    email           String
+    criadoPor       String
+    caminhoImagem   String?
+    status          String?         @default("AGUARDANDO APROVAÇÃO")
+    motivo          String?
+    revisadoPor     String?
+
+    createdAt       DateTime        @default(now()) @map("createdAt") @db.Timestamp(6)
+    updatedAt       DateTime        @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("Assinatura")
+
+  @@schema("public")
+}
+
+model ToDo {
+    id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+    nome                String
+    descricao           String
+    prazoLimite         String?
+    responsavel         String
+    finalizado          Boolean         @default(false)
+    dataFinalizado      String?
+
+    createdAt       DateTime            @default(now()) @map("createdAt") @db.Timestamp(6)
+    updatedAt       DateTime            @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("ToDo")
+
+  @@schema("public")
 }
 
 enum TipoContaEmail {
@@ -1570,4 +638,1859 @@ enum TipoContaEmail {
   SISTEMA_EXTERNO
   FORNECEDOR
   OUTRO
+
+  @@schema("public")
+}
+
+model ContasEmail {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome         String
+  email        String
+  senha        String         @db.Text
+
+  tipoConta    TipoContaEmail @default(OUTRO)
+  plataforma   String?
+  finalidade   String?        @db.Text
+  empresa      String?
+  departamento String?
+  responsavel  String?
+  urlAcesso    String?
+  observacoes  String?        @db.Text
+
+  ativo        Boolean        @default(true)
+
+  criadoEm     DateTime       @default(now())
+  atualizadoEm DateTime       @default(now())
+
+  @@index([ativo])
+  @@index([email])
+  @@index([tipoConta])
+
+  @@schema("public")
+}
+
+model InventarioImpressoras {
+    id                      String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+    filial                  String
+    marca                   String
+    modelo                  String
+    numeroSerie             String?
+    ip                      String
+    macLan                  String
+    macWlan                 String?
+    localizacao             String?
+    senhaAdministrador      String?
+    etiqueta                String?
+
+    createdAt               DateTime        @default(now()) @map("createdAt") @db.Timestamp(6)
+    updatedAt               DateTime        @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("InventarioImpressoras")
+
+  @@schema("public")
+}
+
+model Pops {
+    id                      String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+    filename                String
+    originalName            String
+    mimetype                String
+    size                    String
+    filePath                String
+    folder                  String
+    departamento            String?
+    criadoPor               String?
+
+    createdAt               DateTime        @default(now()) @map("createdAt") @db.Timestamp(6)
+    updatedAt               DateTime        @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("Pops")
+
+  @@schema("public")
+}
+
+model PlantaoConfig {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+  janelaInicio    String
+  janelaFim       String
+  dataJanela      String?
+  diaSemana       Int?
+  status          String
+
+  createdAt       DateTime         @default(now()) @map("createdAt") @db.Timestamp(6)
+  updatedAt       DateTime         @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  plantonistaId   String?          @db.Uuid
+  PlantaoContato     PlantaoContato?  @relation("Plantonista", fields: [plantonistaId], references: [id])
+
+  inicioPlantao  DateTime?
+  fimPlantao     DateTime?
+
+  deletedAt      DateTime?
+  deletedBy      String?
+
+  @@map("PlantaoConfig")
+
+  @@schema("public")
+}
+
+enum Area {
+  Sistemas
+  Infra
+
+  @@schema("public")
+}
+
+model PlantaoContato {
+  id                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+  nome                  String
+  telefone              String
+  area                  Area
+
+  createdAt             DateTime          @default(now()) @map("createdAt") @db.Timestamp(6)
+  updatedAt             DateTime          @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  PlantaoConfig              PlantaoConfig[]   @relation("Plantonista")
+
+  @@map("PlantaoContato")
+
+  @@schema("public")
+}
+
+model AssinaturaPadrao {
+    id                      String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+    caminhoBackground       String?
+
+    photoX                  Int?
+    photoY                  Int?
+    photoSize               Int?
+
+    nomeX                   Int?
+    nomeY                   Int?
+    nomeCorFont             String?
+    nomeFontSize            String?
+
+    departamentoX           Int?
+    departamentoY           Int?
+    departamentoCorFont     String?
+    departamentoFontSize    String?
+
+    telefoneX               Int?
+    telefoneY               Int?
+    telefoneCorFont         String?
+    telefoneFontSize        String?
+
+    logoX                   Int?
+    logoY                   Int?
+    logoHeight              Int?
+
+    criadoPor               String?
+    isAtual                 Boolean         @default(true)
+
+    createdAt               DateTime        @default(now()) @map("createdAt") @db.Timestamp(6)
+    updatedAt               DateTime        @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("AssinaturaPadrao")
+
+  @@schema("public")
+}
+
+model Calendario {
+    id                      String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+    nome                    String
+    data                    String
+    horario                 String
+    local                   String?
+    colaboradores           String[]
+    descricao               String?
+
+    criadoPor               String?
+
+    createdAt               DateTime        @default(now()) @map("createdAt") @db.Timestamp(6)
+    updatedAt               DateTime        @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("Calendario")
+
+  @@schema("public")
+}
+
+model Politicas {
+    id                      String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+    caminhoArquivo          String?
+    nome                    String
+    descricao               String
+    tipoPolitica            String
+    departamento            String
+    responsavel             String
+    dataUpload              String?
+    criadoPor               String?
+    versao                  String          @default("1")
+    ativo                   Boolean         @default(true)
+    liberadoVisualizacao    Boolean         @default(false)
+
+    PoliticaAceites                 PoliticaAceites[]
+
+    createdAt               DateTime        @default(now()) @map("createdAt") @db.Timestamp(6)
+    updatedAt               DateTime        @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+    @@map("Politicas")
+
+  @@schema("public")
+}
+
+model PoliticaAceites {
+    id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    colaborador   String
+    dataAceite    DateTime @default(now())
+
+    politicaId    String   @db.Uuid
+    Politicas      Politicas @relation(fields: [politicaId], references: [id])
+
+    createdAt     DateTime @default(now())
+
+    @@map("PoliticaAceites")
+
+  @@schema("public")
+}
+
+model MuralLike {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  muralId         String   @db.Uuid
+  codigo          String
+  nome            String
+  adObjectGuid    String?
+  createdAt       DateTime @default(now()) @db.Timestamp(6)
+
+  Mural           Mural    @relation(fields: [muralId], references: [id], onDelete: Cascade)
+
+  @@unique([muralId, codigo])
+  @@index([muralId])
+  @@map("MuralLike")
+
+  @@schema("public")
+}
+
+model MuralComentario {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  muralId         String   @db.Uuid
+
+  codigo          String
+  nome            String
+  adObjectGuid    String?
+
+  comentario      String
+  createdAt       DateTime @default(now()) @db.Timestamp(6)
+  updatedAt       DateTime @default(now()) @db.Timestamp(6)
+
+  Mural           Mural    @relation(fields: [muralId], references: [id], onDelete: Cascade)
+
+  @@index([muralId])
+  @@map("MuralComentario")
+
+  @@schema("public")
+}
+
+model PaginaInstitucional {
+    id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    titulo          String
+    descricao       String
+    arquivos        Json[]   @default([])
+    dataAtualizacao String
+    status          Boolean     @default(true)
+
+    createdAt       DateTime    @default(now()) @db.Timestamp(6)
+    updatedAt       DateTime    @default(now()) @db.Timestamp(6)
+
+    @@map("PaginaInstitucional")
+
+  @@schema("public")
+}
+
+model BibliotecaMarca {
+    id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    nome            String
+    arquivos        Json[]      @default([])
+    status          Boolean     @default(true)
+    descricao       String
+
+    createdAt       DateTime    @default(now()) @db.Timestamp(6)
+    updatedAt       DateTime    @default(now()) @db.Timestamp(6)
+
+    @@map("BibliotecaMarca")
+
+  @@schema("public")
+}
+
+model UsuarioChat {
+  id                              String                                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adObjectGuid                    String                                    @unique
+  usuario                         String
+  nome                            String
+  email                           String?
+  empresa                         String?
+  departamento                    String?
+  cargo                           String?
+  telefone                        String?
+  dataNascimento                  DateTime? @db.Date
+  dataAdmissao                    DateTime? @db.Date
+  dataDemissao                    DateTime? @db.Date
+  ativo                           Boolean                                   @default(true)
+
+  createdAt                       DateTime                                  @default(now()) @db.Timestamp(6)
+  updatedAt                       DateTime                                  @default(now()) @db.Timestamp(6)
+
+  tipoContratacao                 TipoContratacao?
+
+  gestorUsuario                   String?
+  gestorNome                      String?
+  gestorEmail                     String?
+
+  PeriodoAquisitivoFerias       PeriodoAquisitivoFerias[]
+  Conversa                Conversa[]                                @relation("CriadorConversa")
+  ParticipanteConversa                   ParticipanteConversa[]
+  Mensagem                       Mensagem[]
+  DashboardAcesso                         DashboardAcesso[]
+  RecrutamentoInternoCandidato            RecrutamentoInternoCandidato[]            @relation("CandidaturasUsuarioChat")
+  RecrutamentoInternoCandidatoObservacao          RecrutamentoInternoCandidatoObservacao[]  @relation("CriadorObservacao")
+  pdis                            PdiPlano[]
+  avaliacoesRealizadasPdi          PdiRegistroAvaliacao[]
+  aprovacoesPdiManuais             PdiPlano[]                                @relation("PdiSuperiorManual")
+
+  @@index([usuario])
+  @@index([email])
+  @@index([nome])
+  @@index([gestorUsuario])
+
+  @@schema("public")
+}
+
+enum TipoConversa {
+  DIRETA
+  GRUPO
+
+  @@schema("public")
+}
+
+model Conversa {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tipo            TipoConversa
+  nome            String?
+  chaveDireta     String?           @unique
+  criadoPorId     String            @db.Uuid
+  ultimaMensagemEm DateTime?
+
+  createdAt       DateTime    @default(now()) @db.Timestamp(6)
+  updatedAt       DateTime    @default(now()) @db.Timestamp(6)
+
+  UsuarioChat   UsuarioChat           @relation("CriadorConversa", fields: [criadoPorId], references: [id])
+  ParticipanteConversa ParticipanteConversa[]
+  Mensagem     Mensagem[]
+
+  @@index([tipo])
+  @@index([criadoPorId])
+  @@index([ultimaMensagemEm])
+
+  @@schema("public")
+}
+
+model ParticipanteConversa {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversaId      String        @db.Uuid
+  usuarioId       String        @db.Uuid
+  entrouEm        DateTime      @default(now())
+  ultimaLeituraEm DateTime?
+  admin           Boolean       @default(false)
+
+  Conversa Conversa             @relation(fields: [conversaId], references: [id], onDelete: Cascade)
+  UsuarioChat UsuarioChat           @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime    @default(now()) @db.Timestamp(6)
+  updatedAt       DateTime    @default(now()) @db.Timestamp(6)
+
+  @@unique([conversaId, usuarioId])
+  @@index([conversaId])
+  @@index([usuarioId])
+
+  @@schema("public")
+}
+
+model Mensagem {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversaId   String   @db.Uuid
+  remetenteId  String   @db.Uuid
+  conteudo     String?
+  tipo         TipoMensagem @default(TEXTO)
+
+  arquivoUrl   String?
+  nomeArquivo  String?
+  nomeSalvo    String?
+  mimeType     String?
+  tamanhoBytes Int?
+
+  mensagemRespondidaId String? @db.Uuid
+
+  createdAt    DateTime @default(now()) @db.Timestamp(6)
+  updatedAt    DateTime @default(now()) @db.Timestamp(6)
+  deletedAt    DateTime?
+
+  Conversa     Conversa    @relation(fields: [conversaId], references: [id], onDelete: Cascade)
+  UsuarioChat    UsuarioChat @relation(fields: [remetenteId], references: [id])
+
+  Mensagem Mensagem? @relation("RespostaMensagem", fields: [mensagemRespondidaId], references: [id], onDelete: SetNull)
+
+  other_Mensagem Mensagem[] @relation("RespostaMensagem")
+
+  @@index([conversaId, createdAt])
+  @@index([remetenteId])
+  @@index([mensagemRespondidaId])
+
+  @@schema("public")
+}
+
+enum TipoMensagem {
+  TEXTO
+  IMAGEM
+  ARQUIVO
+
+  @@schema("public")
+}
+
+model LinksAcesso {
+    id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    titulo          String
+    link            String
+    descricao       String
+    tipoLink        String
+    ativo           Boolean     @default(true)
+
+    createdAt       DateTime    @default(now()) @db.Timestamp(6)
+    updatedAt       DateTime    @default(now()) @db.Timestamp(6)
+
+  @@schema("public")
+}
+
+enum TipoMissao {
+  UNICA
+  DIARIA
+  SEMANAL
+
+  @@schema("public")
+}
+
+enum StatusMissao {
+  RASCUNHO
+  PUBLICADA
+  ENCERRADA
+  ARQUIVADA
+
+  @@schema("public")
+}
+
+enum StatusSubmissao {
+  PENDENTE
+  APROVADA
+  REPROVADA
+  EXCLUIDA
+
+  @@schema("public")
+}
+
+model Missao {
+  id                    String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titulo                String
+  descricao             String        @default("")
+  linkAcesso            String?
+  tipo                  TipoMissao
+  status                StatusMissao  @default(RASCUNHO)
+  pontos                Int           @default(10)
+  minimoEvidencias      Int           @default(1)
+  observacaoObrigatoria Boolean       @default(false)
+  expiraEm              DateTime      @db.Timestamp(6)
+  agendadaPara          DateTime?     @db.Timestamp(6)
+  criadoPor             String?
+  criadoPorSam          String?
+  criadoPorAdObjectGuid String?
+  preRequisitoMissaoId  String?       @db.Uuid
+  Missao    Missao?       @relation("PreRequisitoMissao", fields: [preRequisitoMissaoId], references: [id], onDelete: SetNull)
+  other_Missao    Missao[]      @relation("PreRequisitoMissao")
+  Submissao            Submissao[]
+  createdAt             DateTime      @default(now()) @db.Timestamp(6)
+  updatedAt             DateTime      @default(now()) @db.Timestamp(6)
+
+  @@index([status, expiraEm])
+  @@index([tipo])
+  @@index([agendadaPara])
+  @@index([preRequisitoMissaoId])
+  @@map("Missao")
+
+  @@schema("public")
+}
+
+model Submissao {
+  id                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  missaoId              String           @db.Uuid
+  Missao                Missao           @relation(fields: [missaoId], references: [id], onDelete: Cascade)
+  usuarioAdObjectGuid   String
+  usuarioSam            String?
+  usuarioNome           String?
+  observacao            String           @default("")
+  status                StatusSubmissao  @default(APROVADA)
+  enviadaEm             DateTime         @default(now()) @db.Timestamp(6)
+  revisadaPor           String?
+  motivoRevisao         String?
+  revisadaEm            DateTime?        @db.Timestamp(6)
+  SubmissaoFoto                 SubmissaoFoto[]
+  SubmissaoComentario           SubmissaoComentario[]
+  SubmissaoReacao               SubmissaoReacao[]
+  SubmissaoDenuncia             SubmissaoDenuncia[]
+  createdAt             DateTime         @default(now()) @db.Timestamp(6)
+  updatedAt             DateTime         @default(now()) @db.Timestamp(6)
+
+  @@index([usuarioAdObjectGuid, status])
+  @@index([missaoId, status])
+  @@index([enviadaEm])
+  @@map("Submissao")
+
+  @@schema("public")
+}
+
+model SubmissaoFoto {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submissaoId    String     @db.Uuid
+  Submissao      Submissao  @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
+  caminhoArquivo String
+  nomeArquivo    String
+  originalName   String?
+  mimetype       String?
+  tamanhoBytes   Int?
+  posicao        Int        @default(0)
+  createdAt      DateTime   @default(now()) @db.Timestamp(6)
+
+  @@index([submissaoId])
+  @@map("SubmissaoFoto")
+
+  @@schema("public")
+}
+
+model SubmissaoComentario {
+  id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submissaoId         String     @db.Uuid
+  Submissao           Submissao  @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
+  usuarioAdObjectGuid String
+  usuarioSam          String?
+  usuarioNome         String?
+  comentario          String
+  deletedAt           DateTime?  @db.Timestamp(6)
+  createdAt           DateTime   @default(now()) @db.Timestamp(6)
+
+  @@index([submissaoId, createdAt])
+  @@index([usuarioAdObjectGuid])
+  @@map("SubmissaoComentario")
+
+  @@schema("public")
+}
+
+model SubmissaoReacao {
+  id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submissaoId         String     @db.Uuid
+  Submissao           Submissao  @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
+  usuarioAdObjectGuid String
+  usuarioSam          String?
+  usuarioNome         String?
+  emoji               String
+  createdAt           DateTime   @default(now()) @db.Timestamp(6)
+
+  @@unique([submissaoId, usuarioAdObjectGuid, emoji])
+  @@index([submissaoId])
+  @@index([usuarioAdObjectGuid])
+  @@map("SubmissaoReacao")
+
+  @@schema("public")
+}
+
+model SubmissaoDenuncia {
+  id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submissaoId         String     @db.Uuid
+  Submissao           Submissao  @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
+  usuarioAdObjectGuid String
+  usuarioSam          String?
+  usuarioNome         String?
+  motivo              String
+  detalhes            String?
+  resolvidaPor        String?
+  resolvidaPorSam     String?
+  resolvidaEm         DateTime?  @db.Timestamp(6)
+  createdAt           DateTime   @default(now()) @db.Timestamp(6)
+
+  @@unique([submissaoId, usuarioAdObjectGuid])
+  @@index([submissaoId, resolvidaEm])
+  @@index([createdAt])
+  @@map("SubmissaoDenuncia")
+
+  @@schema("public")
+}
+
+model DashboardAcesso {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adObjectGuid            String
+  usuario                 String?
+  nome                    String?
+  email                   String?
+  departamento            String?
+  empresa                 String?
+  ipAddress               String?
+  userAgent               String?
+  cargo                   String?
+
+  createdAt               DateTime @default(now()) @db.Timestamp(6)
+  dataHoraUltimaAtividade DateTime? @db.Timestamp(6)
+  dataHoraSaida           DateTime? @db.Timestamp(6)
+
+  UsuarioChat             UsuarioChat @relation(fields: [adObjectGuid], references: [adObjectGuid])
+
+  @@index([adObjectGuid])
+  @@index([createdAt])
+  @@index([dataHoraUltimaAtividade])
+  @@map("DashboardAcesso")
+
+  @@schema("public")
+}
+
+model MuralVisualizado {
+    id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+
+    muralId         String   @db.Uuid
+    Mural           Mural    @relation(fields: [muralId], references: [id], onDelete: Cascade)
+
+    adObjectGuid    String?
+    nome            String?
+    codigo          String?
+
+    createdAt       DateTime @default(now()) @map("createdAt") @db.Timestamp(6)
+
+    @@map("MuralVisualizado")
+
+  @@schema("public")
+}
+
+model RecrutamentoInterno {
+    id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+    vaga              String
+    descricao         String?
+    horario           String?
+    requisitos        String?
+    diferenciais      String?
+    beneficios        String?
+
+    departamento      String?
+    filial            String?
+
+    modalidade        String?
+    senioridade       String?
+
+    quantidadeVagas   Int?     @default(1)
+
+    dataLimite        DateTime?
+    dataInicio        DateTime?
+
+    gestorResponsavel String?
+    emailContato      String?
+
+    ativo             Boolean  @default(true)
+
+    RecrutamentoInternoCandidato        RecrutamentoInternoCandidato[] @relation("Recrutamento")
+
+    createdAt         DateTime @default(now()) @db.Timestamp(6)
+    updatedAt         DateTime @default(now()) @db.Timestamp(6)
+
+    @@map("RecrutamentoInterno")
+
+  @@schema("public")
+}
+
+model RecrutamentoInternoCandidato {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  recrutamentoId      String   @db.Uuid
+  colaboradorId       String   @db.Uuid
+
+  dataEntrevista      String?
+  status              String   @default("PENDENTE")
+  motivoReprovacao    String?
+
+  resumoProfissional  String?
+  curriculo           Json?
+
+  RecrutamentoInterno        RecrutamentoInterno @relation("Recrutamento", fields: [recrutamentoId], references: [id])
+  UsuarioChat         UsuarioChat         @relation("CandidaturasUsuarioChat", fields: [colaboradorId], references: [id])
+
+  createdAt           DateTime @default(now()) @db.Timestamp(6)
+  updatedAt           DateTime @default(now()) @db.Timestamp(6)
+
+  RecrutamentoInternoCandidatoObservacao         RecrutamentoInternoCandidatoObservacao[]
+
+  @@unique([recrutamentoId, colaboradorId])
+  @@map("RecrutamentoInternoCandidato")
+
+  @@schema("public")
+}
+
+model RecrutamentoInternoCandidatoObservacao {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  candidaturaId String   @db.Uuid
+  observacao    String
+  criadoPorId   String   @db.Uuid
+
+  RecrutamentoInternoCandidato   RecrutamentoInternoCandidato    @relation(fields: [candidaturaId], references: [id], onDelete: Cascade)
+  UsuarioChat     UsuarioChat                     @relation("CriadorObservacao", fields: [criadoPorId], references: [id])
+
+  createdAt     DateTime @default(now()) @db.Timestamp(6)
+
+  @@map("RecrutamentoInternoCandidatoObservacao")
+
+  @@schema("public")
+}
+
+model MotivosReprovacao {
+    id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    nome        String          @unique @map("nome")
+    ativo       Boolean         @default(true) @map("ativo")
+    createdAt   DateTime        @default(now()) @db.Timestamp(6) @map("createdAt")
+    updatedAt   DateTime        @default(now()) @db.Timestamp(6) @map("updatedAt")
+
+  @@map("MotivosReprovacao")
+
+  @@schema("public")
+}
+
+model AreaDashboard {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome        String        @unique
+  descricao   String?
+  icone       String?
+
+  Dashboard Dashboard[]
+
+  ativo       Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime
+
+  @@map("AreaDashboard")
+
+  @@schema("public")
+}
+
+model Dashboard {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome          String
+  descricao     String?
+  tipo          String   @default("custom") // custom, iframe, powerbi, link
+  url           String?
+  iframe        String?
+  criadoPor     String?
+
+  areaId        String        @db.Uuid
+  AreaDashboard          AreaDashboard @relation(fields: [areaId], references: [id], onDelete: Cascade)
+
+  DashboardUsuario      DashboardUsuario[]
+  DashboardControlador DashboardControlador[]
+  DashboardDepartamento DashboardDepartamento[]
+  DashboardFilial       DashboardFilial[]
+
+  ativo         Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @db.Timestamp(6)
+
+  @@map("Dashboard")
+
+  @@schema("public")
+}
+
+model DashboardUsuario {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dashboardId String @db.Uuid
+
+  objectGUID  String
+  nome        String?
+
+  Dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@unique([dashboardId, objectGUID])
+  @@map("DashboardUsuario")
+
+  @@schema("public")
+}
+
+model DashboardControlador {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dashboardId String @db.Uuid
+
+  objectGUID  String
+  nome        String?
+
+  Dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@unique([dashboardId, objectGUID])
+  @@map("DashboardControlador")
+
+  @@schema("public")
+}
+
+model DashboardDepartamento {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dashboardId  String @db.Uuid
+
+  departamento String
+
+  Dashboard    Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime @default(now())
+
+  @@unique([dashboardId, departamento])
+  @@map("DashboardDepartamento")
+
+  @@schema("public")
+}
+
+model DashboardFilial {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dashboardId String @db.Uuid
+
+  filial      String
+
+  Dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@unique([dashboardId, filial])
+  @@map("DashboardFilial")
+
+  @@schema("public")
+}
+
+model DocumentoCategoria {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome      String
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+
+  Documento Documento[]
+
+  @@schema("public")
+}
+
+model Documento {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                  String
+  codigo                String   @unique
+  setorResponsavel      String
+  categoriaId           String   @db.Uuid
+  responsavelId         String
+  responsavelNome       String
+  responsavelEmail      String?
+  descricao             String?
+  dataPublicacao        DateTime @default(now())
+  dataProximaRevisao    DateTime
+  versaoAtual           String   @default("1.0")
+  status                String   @default("ATIVO")
+  visibilidade          String   @default("PUBLICO")
+  tipoRestricao         String?
+  ativo                 Boolean  @default(true)
+
+  confirmacaoLeituraObrigatoria Boolean @default(false)
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @default(now()) @db.Timestamp(6)
+
+  DocumentoCategoria DocumentoCategoria @relation(fields: [categoriaId], references: [id])
+  DocumentoVersao   DocumentoVersao[]
+  DocumentoAcesso   DocumentoAcesso[]
+  DocumentoLeitura  DocumentoLeitura[]
+  DocumentoFavorito DocumentoFavorito[]
+
+  @@schema("public")
+}
+
+model DocumentoVersao {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentoId       String   @db.Uuid
+  versao            String
+  nomeOriginal      String
+  nomeSalvo         String
+  caminho           String
+  mimeType          String
+  tamanho           Int
+  vigente           Boolean  @default(true)
+  publicadoPorId    String
+  publicadoPorNome  String
+  createdAt         DateTime @default(now())
+
+  Documento Documento          @relation(fields: [documentoId], references: [id], onDelete: Cascade)
+  DocumentoLeitura  DocumentoLeitura[]
+
+  @@index([documentoId])
+  @@index([documentoId, vigente])
+
+  @@schema("public")
+}
+
+model DocumentoAcesso {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentoId  String   @db.Uuid
+  tipo         String   // TODOS, SETOR, GRUPO, USUARIO
+  valor        String   // nome do setor, grupo ou objectGUID do usuário
+  nomeExibicao String?
+  createdAt    DateTime @default(now())
+
+  Documento Documento @relation(fields: [documentoId], references: [id])
+
+  @@schema("public")
+}
+
+model DocumentoLeitura {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  documentoId       String    @db.Uuid
+  versaoId          String    @db.Uuid
+
+  colaboradorId     String
+  colaboradorNome   String?
+  colaboradorEmail  String?
+
+  obrigatorio       Boolean   @default(true)
+  confirmadoEm      DateTime?
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime @default(now()) @db.Timestamp(6)
+
+  Documento         Documento       @relation(fields: [documentoId], references: [id], onDelete: Cascade)
+  DocumentoVersao            DocumentoVersao @relation(fields: [versaoId], references: [id], onDelete: Cascade)
+
+  @@unique([documentoId, versaoId, colaboradorId])
+  @@index([colaboradorId])
+  @@index([documentoId])
+  @@index([versaoId])
+  @@index([colaboradorId, confirmadoEm])
+
+  @@schema("public")
+}
+
+model DocumentoFavorito {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentoId    String     @db.Uuid
+  colaboradorId  String     @db.Uuid
+  createdAt      DateTime   @default(now())
+
+  Documento Documento @relation(fields: [documentoId], references: [id])
+
+  @@unique([documentoId, colaboradorId])
+
+  @@schema("public")
+}
+
+model RecrutamentoInternoCasesSucesso {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titulo      String
+  descricao   String?
+  arquivos    Json?
+  ativo       Boolean  @default(true)
+  criadoPorId String?
+  criadoPor   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([titulo])
+  @@index([ativo])
+  @@index([createdAt])
+
+  @@schema("public")
+}
+
+model Beneficio {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titulo    String
+  descricao String?
+  imagem    Json?
+  link      String?
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@schema("public")
+}
+
+model MuralImagem {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  muralId       String   @db.Uuid
+  caminhoImagem String?
+  ordem         Int      @default(0)
+  createdAt     DateTime @default(now()) @db.Timestamp(6)
+
+  Mural Mural @relation(fields: [muralId], references: [id], onDelete: Cascade)
+
+  @@index([muralId])
+  @@unique([muralId, ordem])
+
+  @@schema("public")
+}
+
+enum ResultadoHomologacao {
+  APROVADO
+  APROVADO_COM_RESSALVAS
+  ANALISE_MANUAL
+  REPROVADO
+
+  @@schema("public")
+}
+
+model CnpjConsulta {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  cnpj            String
+  consultadoEm    DateTime @default(now()) @db.Timestamp(6)
+
+  pontuacao       Int @default(0)
+  avaliacaoCertidoesFederais   String?
+  classificacao   String?
+  resultado       ResultadoHomologacao  @default(ANALISE_MANUAL)
+  observacao      String? @db.Text
+
+  CnpjDadosConsultados           CnpjDadosConsultados?
+
+  CnpjCertidao       CnpjCertidao[]
+  CnpjSimplesVerificacao CnpjSimplesVerificacao[]
+
+  createdAt       DateTime @default(now()) @db.Timestamp(6)
+  updatedAt       DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([cnpj])
+  @@index([consultadoEm])
+  @@index([resultado])
+
+  @@schema("public")
+}
+
+model CnpjDadosConsultados {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  consultaId String       @unique @db.Uuid
+  CnpjConsulta   CnpjConsulta @relation(fields: [consultaId], references: [id], onDelete: Cascade)
+
+  consultadoPorObjectGuid String?
+  consultadoPorNome       String
+  consultadoPorUsuario    String?
+
+  razaoSocial       String
+  nomeFantasia      String?
+  situacaoCadastral String?
+  dataAbertura      DateTime? @db.Date
+
+  cnaePrincipalCodigo    String?
+  cnaePrincipalDescricao String?
+
+  naturezaJuridica       String?
+  codigoNaturezaJuridica String?
+
+  porte          String?
+  descricaoPorte String?
+  capitalSocial  Decimal? @db.Decimal(18, 2)
+
+  matrizFilial             String?
+  pais                     String?
+  email                    String?
+  telefone1                String?
+  telefone2                String?
+  fax                      String?
+  situacaoEspecial         String?
+  dataSituacaoCadastral    DateTime? @db.Date
+  motivoSituacaoCadastral  String?
+
+  simplesNacional   String?
+  opcaoPeloSimples  Boolean?
+  opcaoPeloMei      Boolean?
+
+  fonteSimples        String?
+  verificacaoSimples  String?
+  simplesConsultadoEm DateTime? @db.Timestamp(6)
+
+  regimeTributario        RegimeTributarioCnpj @default(NAO_IDENTIFICADO)
+
+  inscricaoEstadual String?
+  logradouro  String?
+  numero      String?
+  complemento String?
+  bairro      String?
+  municipio   String?
+  uf          String?
+  cep         String?
+
+  respostaOriginal Json?
+
+  CnpjCnaeSecundario CnpjCnaeSecundario[]
+  CnpjSocio            CnpjSocio[]
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([consultadoPorObjectGuid])
+  @@index([consultadoPorUsuario])
+  @@index([razaoSocial])
+  @@index([situacaoCadastral])
+  @@index([cnaePrincipalCodigo])
+  @@index([uf])
+
+  @@schema("public")
+}
+
+enum TipoCertidaoCnpj {
+  FEDERAL
+  ESTADUAL
+  MUNICIPAL
+  TRABALHISTA
+  FGTS
+  OUTRA
+
+  @@schema("public")
+}
+
+enum SituacaoCertidaoCnpj {
+  PENDENTE
+  NEGATIVA
+  POSITIVA_COM_EFEITO_NEGATIVA
+  POSITIVA
+  VENCIDA
+
+  @@schema("public")
+}
+
+model CnpjCertidao {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  consultaId String       @db.Uuid
+  CnpjConsulta   CnpjConsulta @relation(fields: [consultaId], references: [id], onDelete: Cascade)
+
+  tipo     TipoCertidaoCnpj     @default(FEDERAL)
+  situacao SituacaoCertidaoCnpj @default(PENDENTE)
+
+  nomeOriginal String?
+  nomeSalvo    String?
+  caminho      String?
+  mimeType     String?
+  tamanho      Int?
+
+  emitidaEm DateTime? @db.Date
+  validaAte DateTime? @db.Date
+
+  numeroControle String?
+  observacao     String? @db.Text
+
+  adicionadoPorObjectGuid String?
+  adicionadoPorNome       String?
+  adicionadoPorUsuario    String?
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([consultaId])
+  @@index([tipo])
+  @@index([situacao])
+  @@index([validaAte])
+
+  @@schema("public")
+}
+
+model CnpjCnaeSecundario {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  dadosConsultadosId String                 @db.Uuid
+  CnpjDadosConsultados   CnpjDadosConsultados  @relation(fields: [dadosConsultadosId], references: [id], onDelete: Cascade)
+
+  codigo    String
+  descricao String
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@unique([dadosConsultadosId, codigo])
+  @@index([codigo])
+
+  @@schema("public")
+}
+
+model CnpjSocio {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  dadosConsultadosId String                @db.Uuid
+  CnpjDadosConsultados   CnpjDadosConsultados @relation(fields: [dadosConsultadosId], references: [id], onDelete: Cascade)
+
+  nome                     String
+  documento                String?
+  qualificacao             String?
+  codigoQualificacao       String?
+  identificadorSocio       String?
+  faixaEtaria              String?
+  dataEntradaSociedade     DateTime? @db.Date
+
+  nomeRepresentante        String?
+  documentoRepresentante   String?
+  qualificacaoRepresentante String?
+
+  pais String?
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([dadosConsultadosId])
+  @@index([nome])
+
+  @@schema("public")
+}
+
+model FotoPerfilWhatsapp {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+  nome          String
+  email         String
+  criadoPor     String
+  caminhoImagem String?
+  status        String?  @default("AGUARDANDO APROVAÇÃO")
+  motivo        String?
+  revisadoPor   String?
+
+  createdAt     DateTime @default(now()) @map("createdAt") @db.Timestamp(6)
+  updatedAt     DateTime @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("FotoPerfilWhatsapp")
+
+  @@schema("public")
+}
+
+model FotoPerfilWhatsappPadrao {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("id")
+
+  caminhoBackground     String?
+
+  nome                  String?
+  descricao             String?
+
+  photoX                Int?
+  photoY                Int?
+
+  photoWidth            Int?
+  photoHeight           Int?
+
+  nomeX                 Int?
+  nomeY                 Int?
+  nomeCorFont           String?
+  nomeFontSize          String?
+
+  logoX                 Int?
+  logoY                 Int?
+  logoHeight            Int?
+
+  criadoPor             String?
+  isAtual               Boolean   @default(false)
+
+  disponivelParaEscolha Boolean   @default(true)
+  ordem                 Int       @default(0)
+
+  createdAt             DateTime  @default(now()) @map("createdAt") @db.Timestamp(6)
+  updatedAt             DateTime  @default(now()) @map("updatedAt") @db.Timestamp(6)
+
+  @@map("FotoPerfilWhatsappPadrao")
+
+  @@schema("public")
+}
+
+model LicencaFilial {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome      String
+  cnpj      String
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+
+  Licenca Licenca[]
+
+  @@schema("public")
+}
+
+model Licenca {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                  String
+  codigo                String?
+  filialId              String    @db.Uuid
+  orgao                 String?
+  responsavelId         String?
+  responsavelNome       String?
+  responsavelEmail      String?
+  descricao             String?
+  dataPublicacao        DateTime  @default(now())
+  dataProximaRevisao    DateTime?
+  versaoAtual           String    @default("1.0")
+  status                String    @default("VALIDA")
+  ativo                 Boolean   @default(true)
+
+  diasNotificacaoAntes  Int[]     @default([90, 60, 30, 15, 7, 3, 1, 0])
+  diasNotificacaoDepois Int[]     @default([1, 3, 7, 15, 30])
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @default(now()) @db.Timestamp(6)
+
+  LicencaFilial    LicencaFilial @relation(fields: [filialId], references: [id])
+  LicencaVersao   LicencaVersao[]
+
+  @@schema("public")
+}
+
+model LicencaVersao {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  licencaId         String   @db.Uuid
+  versao            String
+  nomeOriginal      String
+  nomeSalvo         String
+  caminho           String
+  mimeType          String
+  tamanho           Int
+  vigente           Boolean  @default(true)
+  publicadoPorId    String
+  publicadoPorNome  String
+  createdAt         DateTime @default(now())
+
+  Licenca           Licenca   @relation(fields: [licencaId], references: [id], onDelete: Cascade)
+
+  @@index([licencaId])
+  @@index([licencaId, vigente])
+
+  @@schema("public")
+}
+
+model AniversariantesPj {
+    id              String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    nome            String
+    dataNascimento  String
+    filial          String
+    ativo           Boolean @default(true)
+
+    @@unique([nome, dataNascimento, filial])
+
+  @@schema("public")
+}
+
+model FeedPublicacao {
+  id              String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  adObjectGuid    String
+  autorNome       String
+  autorEmail      String?
+  autorFoto       String?
+  departamento    String?
+
+  texto           String?  @db.Text
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @db.Timestamp(6)
+
+  ativo           Boolean  @default(true)
+
+  FeedMidia          FeedMidia[]
+  FeedCurtida        FeedCurtida[]
+  FeedComentario     FeedComentario[]
+  FeedPublicacaoHashtag        FeedPublicacaoHashtag[]
+
+  @@index([createdAt])
+  @@index([adObjectGuid])
+
+  @@schema("public")
+}
+
+model FeedCurtida {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  publicacaoId    String    @db.Uuid
+  adObjectGuid    String
+  usuarioNome     String
+  autorFoto       String?
+
+  createdAt       DateTime  @default(now())
+
+  FeedPublicacao      FeedPublicacao    @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
+
+  @@unique([publicacaoId, adObjectGuid])
+  @@index([publicacaoId])
+
+  @@schema("public")
+}
+
+model FeedMidia {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  publicacaoId    String    @db.Uuid
+
+  tipo            FeedTipoMidia
+  url             String
+  nomeOriginal    String?
+  mimeType        String?
+  tamanho         Int?
+  ordem           Int       @default(0)
+
+  createdAt       DateTime  @default(now())
+
+  FeedPublicacao      FeedPublicacao    @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
+
+  @@index([publicacaoId])
+
+  @@schema("public")
+}
+
+model FeedComentario {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  publicacaoId    String    @db.Uuid
+
+  adObjectGuid    String
+  autorNome       String
+  autorFoto       String?
+
+  texto           String    @db.Text
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime @default(now()) @db.Timestamp(6)
+
+  ativo           Boolean   @default(true)
+
+  FeedPublicacao      FeedPublicacao    @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
+  FeedComentarioLike           FeedComentarioLike[]
+
+  @@index([publicacaoId])
+  @@index([createdAt])
+
+  @@schema("public")
+}
+
+model FeedComentarioLike {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  comentarioId  String         @db.Uuid
+  adObjectGuid  String
+  usuarioNome   String
+  createdAt     DateTime       @default(now())
+  autorFoto     String?
+
+  FeedComentario    FeedComentario @relation(fields: [comentarioId], references: [id], onDelete: Cascade)
+
+  @@unique([comentarioId, adObjectGuid])
+  @@index([comentarioId])
+
+  @@schema("public")
+}
+
+model SaudeEmDia {
+    id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    titulo      String
+    descricao   String?
+    imagem      Json?
+    link        String?
+    ativo       Boolean  @default(true)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @default(now()) @db.Timestamp(6)
+
+  @@schema("public")
+}
+
+model SegurancaEmAcao {
+    id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    titulo      String
+    descricao   String?
+    imagem      Json?
+    link        String?
+    ativo       Boolean  @default(true)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @default(now()) @db.Timestamp(6)
+
+  @@schema("public")
+}
+
+model FeedHashtag {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome      String   @unique
+  slug      String   @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @db.Timestamp(6)
+
+  FeedPublicacaoHashtag FeedPublicacaoHashtag[]
+
+  @@schema("public")
+}
+
+model FeedPublicacaoHashtag {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  publicacaoId String   @db.Uuid
+  hashtagId    String   @db.Uuid
+
+  FeedPublicacao FeedPublicacao @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
+
+  FeedHashtag FeedHashtag   @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@unique([publicacaoId, hashtagId])
+  @@index([publicacaoId])
+  @@index([hashtagId])
+
+  @@schema("public")
+}
+
+model Feriado {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome            String
+  dataFeriado     DateTime          @db.Date
+  tipoFeriado     TipoFeriado
+  recorrente      Boolean           @default(false)
+  ativo           Boolean           @default(true)
+  observacao      String?
+
+  filiais         FilialFeriado[]
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([dataFeriado])
+  @@index([tipoFeriado])
+
+  @@schema("public")
+}
+
+model PeriodoAquisitivoFerias {
+  id                    String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  usuarioId             String                         @db.Uuid
+
+  anoVigencia           Int
+
+  dataInicioAquisitivo  DateTime                       @db.Date
+  dataFimAquisitivo     DateTime                       @db.Date
+  dataLimiteConcessivo  DateTime                       @db.Date
+
+  quantidadeDiasDireito Int                            @default(30)
+  diasUtilizados        Int                            @default(0)
+  diasVendidos          Int                            @default(0)
+
+  status                StatusPeriodoAquisitivoFerias  @default(DISPONIVEL)
+
+  alerta90EnviadoEm     DateTime?
+  alerta60EnviadoEm     DateTime?
+
+  createdAt             DateTime                       @default(now())
+  updatedAt             DateTime @default(now()) @db.Timestamp(6)
+
+  UsuarioChat               UsuarioChat                    @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  SolicitacaoFerias          SolicitacaoFerias[]
+
+  @@unique([usuarioId, anoVigencia])
+
+  @@index([usuarioId])
+  @@index([anoVigencia])
+  @@index([status])
+  @@index([dataLimiteConcessivo])
+
+  @@schema("public")
+}
+
+model SolicitacaoFerias {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  periodoAquisitivoId    String                   @db.Uuid
+
+  modalidade             ModalidadeFerias
+
+  quantidadeDiasFerias   Int
+  quantidadeDiasVendidos Int                      @default(0)
+
+  status                 StatusSolicitacaoFerias  @default(AGUARDANDO_APROVACAO)
+
+  // Snapshot do colaborador no momento da solicitação
+  empresa                 String?
+  cargo                   String?
+  tipoContratacao         TipoContratacao?
+
+  // Gestor identificado através do AD
+  gestorUsuario           String?
+  gestorNome              String?
+  gestorEmail             String?
+
+  // Pessoa que efetivamente aprovou
+  aprovadoPorUsuario      String?
+  aprovadoPorNome         String?
+  aprovadoPorEmail        String?
+  aprovadoEm              DateTime?
+
+  motivoReprovacao        String?
+  motivoCancelamento      String?
+
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime @default(now()) @db.Timestamp(6)
+
+  PeriodoAquisitivoFerias       PeriodoAquisitivoFerias  @relation(fields: [periodoAquisitivoId], references: [id], onDelete: Restrict)
+
+  ParcelaFerias                ParcelaFerias[]
+
+  HistoricoSolicitacaoFerias              HistoricoSolicitacaoFerias[]
+
+  @@index([periodoAquisitivoId])
+  @@index([status])
+  @@index([createdAt])
+
+  @@schema("public")
+}
+
+model ParcelaFerias {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  solicitacaoId    String               @db.Uuid
+
+  ordem            Int
+
+  quantidadeDias   Int
+
+  dataInicio       DateTime             @db.Date
+  dataFim          DateTime             @db.Date
+  dataRetorno      DateTime             @db.Date
+
+  status           StatusParcelaFerias  @default(AGUARDANDO_APROVACAO)
+
+  aprovadoPorUsuario String?
+  aprovadoPorNome    String?
+  aprovadoPorEmail   String?
+  aprovadoEm         DateTime?
+
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime @default(now()) @db.Timestamp(6)
+
+  SolicitacaoFerias      SolicitacaoFerias    @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
+
+  DocumentoFerias       DocumentoFerias[]
+
+  @@unique([solicitacaoId, ordem])
+
+  @@index([solicitacaoId])
+  @@index([status])
+  @@index([dataInicio])
+  @@index([dataFim])
+
+  @@schema("public")
+}
+
+model HistoricoSolicitacaoFerias {
+  id                    String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  solicitacaoId         String                       @db.Uuid
+
+  tipoEvento            TipoEventoHistoricoFerias
+
+  descricao             String?
+
+  statusAnterior        String?
+  statusNovo            String?
+
+  responsavelUsuario    String?
+  responsavelNome       String?
+  responsavelEmail      String?
+
+  dadosAnteriores       Json?
+  dadosNovos            Json?
+
+  ipAddress             String?
+
+  createdAt             DateTime                     @default(now())
+
+  SolicitacaoFerias           SolicitacaoFerias            @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
+
+  @@index([solicitacaoId])
+  @@index([tipoEvento])
+  @@index([createdAt])
+
+  @@schema("public")
+}
+
+model DocumentoFerias {
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  parcelaId              String               @db.Uuid
+
+  tipoDocumento          TipoDocumentoFerias
+
+  nomeArquivo            String
+  arquivoUrl             String
+  mimeType               String?
+  tamanho                Int?
+
+  geradoAutomaticamente  Boolean              @default(false)
+
+  disponibilizadoEm      DateTime?
+  assinadoEm             DateTime?
+
+  uploadedPorUsuario     String?
+  uploadedPorNome        String?
+
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime @default(now()) @db.Timestamp(6)
+
+  ParcelaFerias                ParcelaFerias         @relation(fields: [parcelaId], references: [id], onDelete: Cascade)
+
+  @@index([parcelaId])
+  @@index([tipoDocumento])
+
+  @@schema("public")
+}
+
+model CnpjSimplesVerificacao {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // Consulta vinculada, quando existir
+  consultaId String? @db.Uuid
+
+  CnpjConsulta CnpjConsulta? @relation(fields: [consultaId], references: [id], onDelete: SetNull)
+
+  // CNPJ permanece independente da consulta
+  cnpj String @db.VarChar(14)
+
+  optanteSimples Boolean?
+  optanteMei     Boolean?
+
+  fonte         String
+  confirmadoEm  DateTime @db.Timestamp(6)
+  confirmadoPor String
+
+  evidenciaUrl String?
+  observacao   String? @db.Text
+
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([consultaId])
+  @@index([cnpj, confirmadoEm])
+  @@index([confirmadoEm])
+
+  @@schema("public")
+}
+
+model VeiculoProprietario {
+    id                      String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    placa                   String      @unique
+    nome                    String
+    cnpjCpf                 String
+    modalidade              String?
+    situacao                String?
+    classificacaoVeiculo    String?
+
+    createdAt               DateTime    @default(now()) @db.Timestamp(6)
+    updatedAt               DateTime @default(now()) @db.Timestamp(6)
+
+  @@schema("public")
+}
+
+enum ClassificacaoAvaliacaoFornecedor {
+  EXCELENTE
+  BOM
+  REGULAR
+  RUIM
+  CRITICO
+
+  @@schema("public")
+}
+
+enum StatusAvaliacaoFornecedor {
+  PENDENTE
+  CONCLUIDA
+
+  @@schema("public")
+}
+
+model AvaliacaoFornecedores {
+  id                  String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  razaoSocial         String
+  cnpj                String
+  categoria           String?
+  setorResponsavel    String?
+  anoReferencia       Int
+
+  qualidade           Int?
+  prazoOtd            Int?
+  preco               Int?
+  atendimento         Int?
+  condicoesComerciais Int?
+  documentacaoFiscal  Int?
+  flexibilidade       Int?
+  posVenda            Int?
+
+  notaFinal           Decimal?                         @db.Decimal(4, 2)
+  classificacao       ClassificacaoAvaliacaoFornecedor?
+  status              StatusAvaliacaoFornecedor        @default(PENDENTE)
+
+  planoAcao           String?                          @db.Text
+  observacoes         String?                          @db.Text
+
+  avaliadoPorNome     String?
+  avaliadoPorUsuario  String?
+  avaliadoPorGuid     String?
+
+  ativo               Boolean                          @default(true)
+  createdAt           DateTime                         @default(now()) @db.Timestamp(6)
+  updatedAt           DateTime @default(now()) @db.Timestamp(6)
+
+  @@unique([cnpj, anoReferencia])
+  @@index([anoReferencia])
+  @@index([categoria])
+  @@index([classificacao])
+  @@index([cnpj])
+  @@index([createdAt])
+  @@index([setorResponsavel])
+  @@index([status])
+
+  @@schema("public")
+}
+
+model Gestores {
+    id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    adObjectGuid    String          @unique
+    nome            String
+    departamento    String?
+    cargo           String?
+    email           String?
+    filial          String?
+    recebeEmail     String          @default("SIM")
+    ativo           Boolean         @default(true)
+
+    createdAt       DateTime        @default(now()) @db.Timestamp(6)
+    updatedAt       DateTime @default(now()) @db.Timestamp(6)
+
+    @@index([ativo])
+    @@index([recebeEmail])
+    @@index([filial])
+
+  @@schema("public")
+}
+
+model FeriadoNotificacaoEnvio {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chave         String    @unique
+  feriadoId     String    @db.Uuid
+  gestorId      String    @db.Uuid
+  nomeFeriado   String
+  dataFeriado   DateTime  @db.Date
+  destinatario  String
+  assunto       String
+  status        String    @default("PROCESSANDO")
+  detalhe       String?
+  enviadoEm     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime @default(now()) @db.Timestamp(6)
+
+  @@unique([feriadoId, dataFeriado, gestorId])
+  @@index([createdAt])
+
+  @@schema("public")
 }

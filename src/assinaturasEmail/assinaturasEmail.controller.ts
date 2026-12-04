@@ -57,7 +57,31 @@ export class AssinaturasEmailController {
   }
 
   @Patch('update-validacao')
-  async updateValidacao(@Body() body: any, @ClientIp() ip: string, @User() user: any) {
-    return this.assinaturasEmailService.updateValidacao(body.id, body, ip, user);
+  async updateValidacao(
+    @Body() body: any,
+    @ClientIp() ip: string,
+    @User() user: any,
+  ) {
+    return this.assinaturasEmailService.updateValidacao(
+      body.id,
+      body,
+      ip,
+      user,
+    );
+  }
+
+  @Patch('update-email-incorreto-and-resend/:id')
+  async updateEmailIncorretoAndResend(
+    @Param('id') id: string,
+    @Body() body: any,
+    @ClientIp() ip: string,
+    @User() user: any,
+  ) {
+    return this.assinaturasEmailService.updateEmailIncorretoAndResend(
+      id,
+      body,
+      ip,
+      user,
+    );
   }
 }

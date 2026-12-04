@@ -4,6 +4,7 @@ import {
   NotFoundException,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { isEmail } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import * as nodemailer from 'nodemailer';
 import * as path from 'path';
@@ -164,7 +165,13 @@ export class AssinaturasEmailService {
     };
   }
 
-  async updateValidacao(id: string, body: any, ip: string, user: any) {
+  async updateValidacao(
+    id: string,
+    body: any,
+    ip: string,
+    user: any,
+    emailReenvio?: string,
+  ) {
     const assinatura = await this.prisma.assinatura.findUnique({
       where: { id },
     });
@@ -173,11 +180,16 @@ export class AssinaturasEmailService {
       throw new NotFoundException('Assinatura não encontrada.');
     }
 
+    // Reenvio usa exclusivamente a decisão já registrada, nunca um status do cliente.
+    if (emailReenvio !== undefined) {
+      body = { status: assinatura.status, motivo: assinatura.motivo };
+    }
+
     if (!['APROVADO', 'REPROVADO'].includes(body.status)) {
       throw new BadRequestException('Status inválido.');
     }
 
-    const destinatario = assinatura.email;
+    const destinatario = emailReenvio ?? assinatura.email;
 
     if (!destinatario) {
       throw new BadRequestException(
@@ -352,6 +364,25 @@ export class AssinaturasEmailService {
       );
     }
 
+    if (emailReenvio !== undefined) {
+      // Só altera o destinatário após o SMTP aceitar o envio. Preserva a revisão.
+      return this.prisma.$transaction(async (tx) => {
+        const atualizado = await tx.assinatura.update({
+          where: { id },
+          data: { email: emailReenvio },
+        });
+        await tx.audit_logs.create({
+          data: {
+            acao: `Reenviou resultado de assinaturasEmail de ${assinatura.nome} após conferência do e-mail`,
+            entidade: user.name,
+            filialEntidade: user.company,
+            ipAddress: ip,
+          },
+        });
+        return atualizado;
+      });
+    }
+
     await this.prisma.audit_logs.create({
       data: {
         acao: `${body.status} assinatura de e-mail de ${assinatura.nome}`,
@@ -372,5 +403,20 @@ export class AssinaturasEmailService {
             : null,
       },
     });
+  }
+
+  async updateEmailIncorretoAndResend(
+    id: string,
+    body: any,
+    ip: string,
+    user: any,
+  ) {
+    const email = typeof body?.email === 'string' ? body.email.trim() : '';
+    if (!email || email.length > 254 || !isEmail(email)) {
+      throw new BadRequestException(
+        'Informe um único e-mail válido para o reenvio.',
+      );
+    }
+    return this.updateValidacao(id, {}, ip, user, email);
   }
 }

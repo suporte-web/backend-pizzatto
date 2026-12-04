@@ -95,4 +95,19 @@ export class FotoPerfilWhatsappController {
   async getFotoByUsuario(@Param('usuario') usuario: string) {
     return this.fotoPerfilWhatsappService.getFotoByUsuario(usuario);
   }
+
+  @Patch('update-email-incorreto-and-resend/:id')
+  async updateEmailIncorretoAndResend(
+    @Param('id') id: string,
+    @Body() body: any,
+    @ClientIp() ip: string,
+    @User() user: any,
+  ) {
+    return this.fotoPerfilWhatsappService.updateEmailIncorretoAndResend(
+      id,
+      body,
+      ip,
+      user,
+    );
+  }
 }

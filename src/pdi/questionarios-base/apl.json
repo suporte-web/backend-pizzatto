@@ -1,0 +1,1169 @@
+{
+  "formato": 1,
+  "fonte": {
+    "arquivo": "APL_Avaliação Potencial Liderança.pdf",
+    "paginas": 11,
+    "sha256": "f7f848cb4c0054850fa3c0852f430528e2579869a07c1263baf24b8705710506",
+    "metodo": "Conferência visual de todas as páginas; PDF composto por imagens."
+  },
+  "identificacaoOriginal": [
+    {
+      "numero": 1,
+      "enunciadoOriginal": "Nome do jogador?",
+      "obrigatoria": true,
+      "dadoPdi": "colaboradorNomeAbertura"
+    },
+    {
+      "numero": 2,
+      "enunciadoOriginal": "Nome do capitão",
+      "obrigatoria": true,
+      "dadoPdi": "avaliacao.responsavelUsuario"
+    },
+    {
+      "numero": 3,
+      "enunciadoOriginal": "Data da avaliação",
+      "obrigatoria": true,
+      "dadoPdi": "avaliacao.concluidaEm"
+    },
+    {
+      "numero": 4,
+      "enunciadoOriginal": "Cargo",
+      "obrigatoria": true,
+      "dadoPdi": "cargoAbertura"
+    },
+    {
+      "numero": 5,
+      "enunciadoOriginal": "Área",
+      "obrigatoria": true,
+      "dadoPdi": "departamentoAbertura",
+      "alternativasOriginais": [
+        "Almoxarife",
+        "Comercial",
+        "Contabilidade, Fiscal e Controladoria",
+        "Emissão",
+        "Estoque",
+        "GR",
+        "Gestão de Motoristas",
+        "Manutenção",
+        "Marketing",
+        "Monitoramento",
+        "Operações",
+        "Performance",
+        "Programação",
+        "Qualidade e SGI",
+        "Regulatorio",
+        "Pessoas e Cultura",
+        "Segurança do Trabalho",
+        "Suprimentos"
+      ]
+    }
+  ],
+  "secoes": [
+    {
+      "titulo": "Tomada de Decisão",
+      "perguntas": [1, 2, 3, 4]
+    },
+    {
+      "titulo": "Maturidade e Posicionamento de Liderança",
+      "perguntas": [5, 6, 7, 8]
+    },
+    {
+      "titulo": "Desenvolvimento de Pessoas",
+      "perguntas": [9, 10, 11, 12]
+    },
+    {
+      "titulo": "Inteligência Emocional",
+      "perguntas": [13, 14, 15, 16]
+    }
+  ],
+  "revisao": {
+    "status": "RASCUNHO_PARA_REVISAO_TD",
+    "pendencias": [
+      "Definir posteriormente a aplicação de cada instrumento; usuário solicitou manter Feedback e APL separados.",
+      "Validar aplicabilidade das situações de delegação/desenvolvimento para candidatos que ainda não exercem liderança; o PDF não oferece Não observado/Não se aplica."
+    ],
+    "ajustesEditoriais": [
+      "jogador/capitão/seleção adaptados para colaborador/gestor/equipe, sem alterar o sentido das alternativas.",
+      "Questão 11: distingue o colaborador avaliado da outra pessoa em desenvolvimento.",
+      "Questão 13: explicita que se observa o comportamento do colaborador, e não do gestor respondente.",
+      "Alternativa C da questão 9 e alternativa A da questão 14 receberam correções de redação."
+    ]
+  },
+  "pontuacao": {
+    "origem": "Matriz APL e linguagem Forte/Adequado/Em desenvolvimento/Prioridade de desenvolvimento fornecidas pelo usuário em 30/11/2026.",
+    "status": "MATRIZ_E_FAIXAS_CONFERIDAS",
+    "matriz": [
+      {
+        "questao": 1,
+        "eixo": "Tomada de Decisão",
+        "A": 2,
+        "B": 4,
+        "C": 3,
+        "D": 1
+      },
+      {
+        "questao": 2,
+        "eixo": "Tomada de Decisão",
+        "A": 2,
+        "B": 1,
+        "C": 3,
+        "D": 4
+      },
+      {
+        "questao": 3,
+        "eixo": "Tomada de Decisão",
+        "A": 4,
+        "B": 2,
+        "C": 1,
+        "D": 3
+      },
+      {
+        "questao": 4,
+        "eixo": "Tomada de Decisão",
+        "A": 2,
+        "B": 3,
+        "C": 4,
+        "D": 1
+      },
+      {
+        "questao": 5,
+        "eixo": "Maturidade e Posicionamento de Liderança",
+        "A": 2,
+        "B": 1,
+        "C": 3,
+        "D": 4
+      },
+      {
+        "questao": 6,
+        "eixo": "Maturidade e Posicionamento de Liderança",
+        "A": 1,
+        "B": 4,
+        "C": 2,
+        "D": 3
+      },
+      {
+        "questao": 7,
+        "eixo": "Maturidade e Posicionamento de Liderança",
+        "A": 4,
+        "B": 2,
+        "C": 1,
+        "D": 3
+      },
+      {
+        "questao": 8,
+        "eixo": "Maturidade e Posicionamento de Liderança",
+        "A": 2,
+        "B": 1,
+        "C": 4,
+        "D": 3
+      },
+      {
+        "questao": 9,
+        "eixo": "Desenvolvimento de Pessoas",
+        "A": 1,
+        "B": 2,
+        "C": 3,
+        "D": 4
+      },
+      {
+        "questao": 10,
+        "eixo": "Desenvolvimento de Pessoas",
+        "A": 4,
+        "B": 2,
+        "C": 1,
+        "D": 3
+      },
+      {
+        "questao": 11,
+        "eixo": "Desenvolvimento de Pessoas",
+        "A": 1,
+        "B": 4,
+        "C": 2,
+        "D": 3
+      },
+      {
+        "questao": 12,
+        "eixo": "Desenvolvimento de Pessoas",
+        "A": 2,
+        "B": 3,
+        "C": 4,
+        "D": 1
+      },
+      {
+        "questao": 13,
+        "eixo": "Inteligência Emocional",
+        "A": 1,
+        "B": 2,
+        "C": 3,
+        "D": 4
+      },
+      {
+        "questao": 14,
+        "eixo": "Inteligência Emocional",
+        "A": 4,
+        "B": 2,
+        "C": 3,
+        "D": 1
+      },
+      {
+        "questao": 15,
+        "eixo": "Inteligência Emocional",
+        "A": 1,
+        "B": 2,
+        "C": 4,
+        "D": 3
+      },
+      {
+        "questao": 16,
+        "eixo": "Inteligência Emocional",
+        "A": 1,
+        "B": 4,
+        "C": 2,
+        "D": 3
+      }
+    ],
+    "calculo": {
+      "pontosPorEixo": "Soma das quatro questões do eixo.",
+      "mediaPorEixo": "Pontos do eixo divididos por 4.",
+      "pontosTotal": "Soma dos 16 itens.",
+      "mediaTotal": "Pontos totais divididos por 16.",
+      "minimoTotal": 16,
+      "maximoTotal": 64
+    },
+    "faixasClassificacao": [
+      {
+        "minimoInclusivo": 3.5,
+        "maximoInclusivo": 4,
+        "faixaExibicao": "3,50 a 4,00",
+        "rotulo": "Forte",
+        "descricao": "Maior consistência dos comportamentos avaliados."
+      },
+      {
+        "minimoInclusivo": 2.75,
+        "maximoExclusivo": 3.5,
+        "faixaExibicao": "2,75 a 3,49",
+        "rotulo": "Adequado",
+        "descricao": "Base adequada, com oportunidades de aprimoramento."
+      },
+      {
+        "minimoInclusivo": 2,
+        "maximoExclusivo": 2.75,
+        "faixaExibicao": "2,00 a 2,74",
+        "rotulo": "Em desenvolvimento",
+        "descricao": "Necessidade de ações específicas de desenvolvimento."
+      },
+      {
+        "minimoInclusivo": 1,
+        "maximoExclusivo": 2,
+        "faixaExibicao": "1,00 a 1,99",
+        "rotulo": "Prioridade de desenvolvimento",
+        "descricao": "Maior necessidade de atenção e acompanhamento."
+      }
+    ],
+    "exemploValidacao": {
+      "respostas": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "A",
+        "B",
+        "C",
+        "D",
+        "D",
+        "A",
+        "C",
+        "D",
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "pontosPorEixo": [5, 10, 11, 10],
+      "mediasPorEixo": [1.25, 2.5, 2.75, 2.5],
+      "total": 36,
+      "mediaTotal": 2.25,
+      "interpretacoesInformadas": [
+        "Prioridade de desenvolvimento",
+        "Em desenvolvimento",
+        "Adequado",
+        "Em desenvolvimento"
+      ],
+      "interpretacaoTotalInformada": "Em desenvolvimento",
+      "interpretacoesConformeFaixas": [
+        "Prioridade de desenvolvimento",
+        "Em desenvolvimento",
+        "Adequado",
+        "Em desenvolvimento"
+      ],
+      "interpretacaoTotalConformeFaixas": "Em desenvolvimento"
+    },
+    "notaMetodologica": "As faixas são critérios internos de desenvolvimento e não representam pontos de corte científicos ou normas populacionais.",
+    "regraClassificacao": "Comparar a média sem arredondamento prévio aos limites inferiores; arredondar somente a apresentação. As faixas em centésimos foram representadas como intervalos contíguos.",
+    "metodo": "APL_16_V1",
+    "versaoCalculo": 1,
+    "eixos": [
+      {
+        "codigo": "DECISAO",
+        "nome": "Tomada de Decisão",
+        "inicio": 1,
+        "fim": 4
+      },
+      {
+        "codigo": "MATURIDADE",
+        "nome": "Maturidade e Posicionamento de Liderança",
+        "inicio": 5,
+        "fim": 8
+      },
+      {
+        "codigo": "PESSOAS",
+        "nome": "Desenvolvimento de Pessoas",
+        "inicio": 9,
+        "fim": 12
+      },
+      {
+        "codigo": "EMOCIONAL",
+        "nome": "Inteligência Emocional",
+        "inicio": 13,
+        "fim": 16
+      }
+    ],
+    "faixas": [
+      {
+        "minimo": 3.5,
+        "rotulo": "Forte",
+        "intervalo": "3,50 a 4,00"
+      },
+      {
+        "minimo": 2.75,
+        "rotulo": "Adequado",
+        "intervalo": "2,75 a 3,49"
+      },
+      {
+        "minimo": 2,
+        "rotulo": "Em desenvolvimento",
+        "intervalo": "2,00 a 2,74"
+      },
+      {
+        "minimo": 1,
+        "rotulo": "Prioridade de desenvolvimento",
+        "intervalo": "1,00 a 1,99"
+      }
+    ]
+  },
+  "questionario": {
+    "tipo": "APL",
+    "titulo": "APL - Avaliação de Potencial de Liderança",
+    "descricao": "Instrumento independente com 16 situações: escolha uma alternativa por questão, considerando os comportamentos observados no último trimestre. Itens 1 a 4: tomada de decisão; 5 a 8: maturidade e posicionamento de liderança; 9 a 12: desenvolvimento de pessoas; 13 a 16: inteligência emocional. Analisar junto à Avaliação Cultural. As faixas são critérios internos de desenvolvimento e não representam pontos de corte científicos ou normas populacionais. Aplicação a definir antes da utilização.",
+    "perguntas": [
+      {
+        "ordem": 1,
+        "enunciado": "Quando o colaborador precisa tomar uma decisão importante, mas ainda não possui todas as informações necessárias, como você avalia a tendência de atuação dele?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 1,
+          "eixo": "DECISAO"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Demonstra cautela e busca reduzir riscos, porém pode gerar demora e excesso de dependência de informações.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 2
+            },
+            "original": "A) Demonstra cautela e busca reduzir riscos, porém pode gerar demora e excesso de dependência de informações."
+          },
+          {
+            "rotulo": "B) Analisa informações, riscos e impactos e assume a responsabilidade pela decisão.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 4
+            },
+            "original": "B) Analisa informações, riscos e impactos e assume a responsabilidade pela decisão."
+          },
+          {
+            "rotulo": "C) Busca diferentes perspectivas, mas transfere parte da decisão para a opinião dos outros.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 3
+            },
+            "original": "C) Busca diferentes perspectivas, mas transfere parte da decisão para a opinião dos outros."
+          },
+          {
+            "rotulo": "D) Prioriza rapidez em detrimento da análise dos riscos e impactos.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 1
+            },
+            "original": "D) Prioriza rapidez em detrimento da análise dos riscos e impactos."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 6,
+          "numeroConteudo": 1,
+          "pagina": 3,
+          "enunciadoOriginal": "Quando o Jogador precisa tomar uma decisão importante, mas ainda não possui todas as informações necessárias, como você avalia a tendência de atuação dele?"
+        }
+      },
+      {
+        "ordem": 2,
+        "enunciado": "Quando duas alternativas podem gerar bons resultados, mas cada uma apresenta riscos diferentes, como o colaborador tende a agir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 2,
+          "eixo": "DECISAO"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Escolhe a alternativa que parece mais segura, mas não demonstra análise ampla dos impactos e consequências.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 2
+            },
+            "original": "A) Escolhe a alternativa que parece mais segura, mas não demonstra análise ampla dos impactos e consequências."
+          },
+          {
+            "rotulo": "B) Prioriza velocidade do resultado sem considerar adequadamente os riscos envolvidos.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 1
+            },
+            "original": "B) Prioriza velocidade do resultado sem considerar adequadamente os riscos envolvidos"
+          },
+          {
+            "rotulo": "C) Busca apoio de alguém experiente, mas demonstra menor autonomia para tomar a decisão.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 3
+            },
+            "original": "C) Busca apoio de alguém experiente, mas demonstra menor autonomia para tomar a decisão."
+          },
+          {
+            "rotulo": "D) Compara resultados, riscos e consequências antes de definir o caminho.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 4
+            },
+            "original": "D) Compara resultados, riscos e consequências antes de definir o caminho."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 7,
+          "numeroConteudo": 2,
+          "pagina": 3,
+          "enunciadoOriginal": "Quando duas alternativas podem gerar bons resultados, mas cada uma apresenta riscos diferentes, como o Jogador tende a agir?"
+        }
+      },
+      {
+        "ordem": 3,
+        "enunciado": "Quando uma decisão sob responsabilidade do colaborador não produz o resultado esperado, como você observa a reação dele?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 3,
+          "eixo": "DECISAO"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Analisa o que influenciou o resultado, reconhece sua responsabilidade e busca ajustar a estratégia.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 4
+            },
+            "original": "A) Analisa o que influenciou o resultado, reconhece sua responsabilidade e busca ajustar a estratégia."
+          },
+          {
+            "rotulo": "B) Reavalia principalmente as circunstâncias que estavam fora do seu controle.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 2
+            },
+            "original": "B) Reavalia principalmente as circunstâncias que estavam fora do seu controle."
+          },
+          {
+            "rotulo": "C) Evita tomar decisões semelhantes no futuro até ter maior segurança.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 1
+            },
+            "original": "C) Evita tomar decisões semelhantes no futuro até ter maior segurança."
+          },
+          {
+            "rotulo": "D) Verifica primeiro quais pessoas ou áreas contribuíram para o resultado.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 3
+            },
+            "original": "D) Verifica primeiro quais pessoas ou áreas contribuíram para o resultado."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 8,
+          "numeroConteudo": 3,
+          "pagina": 4,
+          "enunciadoOriginal": "Quando uma decisão sob responsabilidade do Jogador não produz o resultado esperado, como você observa a reação dele?"
+        }
+      },
+      {
+        "ordem": 4,
+        "enunciado": "Quando o colaborador percebe um risco que ainda não gerou um problema, mas pode afetar o trabalho ou o negócio, como ele tende a agir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 4,
+          "eixo": "DECISAO"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Demonstra cautela, porém posterga ação diante de um risco potencial.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 2
+            },
+            "original": "A) Demonstra cautela, porém posterga ação diante de um risco potencial."
+          },
+          {
+            "rotulo": "B) Demonstra responsabilidade ao comunicar o risco, mas permanece dependente de orientação para agir.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 3
+            },
+            "original": "B) Demonstra responsabilidade ao comunicar o risco, mas permanece dependente de orientação para agir."
+          },
+          {
+            "rotulo": "C) Antecipa possíveis impactos, propõe alternativas e atua preventivamente.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 4
+            },
+            "original": "C) Antecipa possíveis impactos, propõe alternativas e atua preventivamente."
+          },
+          {
+            "rotulo": "D) Limita sua atuação à própria responsabilidade, sem considerar o impacto mais amplo.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 1
+            },
+            "original": "D) Limita sua atuação à própria responsabilidade, sem considerar o impacto mais amplo."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 9,
+          "numeroConteudo": 4,
+          "pagina": 4,
+          "enunciadoOriginal": "Quando o Jogador percebe um risco que ainda não gerou um problema, mas pode afetar o trabalho ou o negócio, como ele tende a agir?"
+        }
+      },
+      {
+        "ordem": 5,
+        "enunciado": "Quando o colaborador precisa tomar uma decisão que provavelmente não agradará parte da equipe, mas é necessária para o funcionamento do trabalho, como ele tende a agir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 5,
+          "eixo": "MATURIDADE"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Adia a decisão até encontrar uma alternativa que agrade à maioria.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 2
+            },
+            "original": "A) Adia a decisão até encontrar uma alternativa que agrade à maioria."
+          },
+          {
+            "rotulo": "B) Toma a decisão sem priorizar a comunicação e a compreensão da equipe.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 1
+            },
+            "original": "B) Toma a decisão sem priorizar a comunicação e a compreensão da seleção"
+          },
+          {
+            "rotulo": "C) Assume a decisão, mas transfere a responsabilidade para outra liderança.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 3
+            },
+            "original": "C) Assume a decisão, mas transfere a responsabilidade para outra liderança."
+          },
+          {
+            "rotulo": "D) Assume a decisão, comunica seus motivos e sustenta seu posicionamento diante da resistência.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 4
+            },
+            "original": "D) Assume a decisão, comunica seus motivos e sustenta seu posicionamento diante da resistência."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 10,
+          "numeroConteudo": 5,
+          "pagina": 5,
+          "enunciadoOriginal": "Quando o Jogador precisa tomar uma decisão que provavelmente não agradará parte da seleção, mas é necessária para o funcionamento do trabalho, como ele tende a agir?"
+        }
+      },
+      {
+        "ordem": 6,
+        "enunciado": "Em uma situação de conflito entre duas pessoas, ambas apresentam argumentos diferentes e esperam que o colaborador escolha um lado. Como você observa a tendência de atuação dele?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 6,
+          "eixo": "MATURIDADE"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Evita o posicionamento necessário diante do conflito, transferindo a resolução da situação.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 1
+            },
+            "original": "A) Evita o posicionamento necessário diante do conflito, transferindo a resolução da situação."
+          },
+          {
+            "rotulo": "B) Busca compreender fatos, impactos e responsabilidades antes de se posicionar de forma equilibrada.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 4
+            },
+            "original": "B) Busca compreender fatos, impactos e responsabilidades antes de se posicionar de forma equilibrada."
+          },
+          {
+            "rotulo": "C) Utiliza um critério de decisão inadequado ao conflito, baseado principalmente em experiência ou tempo de empresa.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 2
+            },
+            "original": "C) Utiliza um critério de decisão inadequado ao conflito, baseado principalmente em experiência ou tempo de empresa."
+          },
+          {
+            "rotulo": "D) Evita assumir a responsabilidade pela condução do conflito.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 3
+            },
+            "original": "D) Evita assumir a responsabilidade pela condução do conflito"
+          }
+        ],
+        "origem": {
+          "numeroPdf": 11,
+          "numeroConteudo": 6,
+          "pagina": 5,
+          "enunciadoOriginal": "Em uma situação de conflito entre duas pessoas, ambas apresentam argumentos diferentes e esperam que o Jogador escolha um lado. Como você observa a tendência de atuação dele?"
+        }
+      },
+      {
+        "ordem": 7,
+        "enunciado": "Quando uma decisão do colaborador é questionada por pessoas da equipe, mesmo acreditando que a decisão foi correta, como ele tende a reagir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 7,
+          "eixo": "MATURIDADE"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Demonstra abertura para ouvir, avaliar fatos e rever a decisão sem perder autonomia.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 4
+            },
+            "original": "A) Demonstra abertura para ouvir, avaliar fatos e rever a decisão sem perder autonomia."
+          },
+          {
+            "rotulo": "B) Mantém a decisão, mas demonstra pouca abertura para considerar outros argumentos.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 2
+            },
+            "original": "B) Mantém a decisão, mas demonstra pouca abertura para considerar outros argumentos."
+          },
+          {
+            "rotulo": "C) Evita o diálogo e a explicação da decisão, dificultando a comunicação com a equipe.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 1
+            },
+            "original": "C) Evita o diálogo e a explicação da decisão, dificultando a comunicação com a seleção."
+          },
+          {
+            "rotulo": "D) Busca validação adicional antes de sustentar sua posição, demonstrando cautela.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 3
+            },
+            "original": "D) Busca validação adicional antes de sustentar sua posição, demonstrando cautela."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 12,
+          "numeroConteudo": 7,
+          "pagina": 6,
+          "enunciadoOriginal": "Quando uma decisão do Jogador é questionada por pessoas da seleção, mesmo acreditando que a decisão foi correta, como ele tende a reagir?"
+        }
+      },
+      {
+        "ordem": 8,
+        "enunciado": "Quando a equipe espera que o colaborador resolva um problema que poderia ser solucionado por eles próprios, como ele tende a agir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 8,
+          "eixo": "MATURIDADE"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Assume a tarefa para garantir o resultado, mas reduz a oportunidade de desenvolver a autonomia da equipe.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 2
+            },
+            "original": "A) Assume a tarefa para garantir o resultado, mas reduz a oportunidade de desenvolver a autonomia da equipe."
+          },
+          {
+            "rotulo": "B) Transfere o problema para outra liderança, reduzindo sua responsabilidade pela situação.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 1
+            },
+            "original": "B) Transfere o problema para outra liderança, reduzindo sua responsabilidade pela situação."
+          },
+          {
+            "rotulo": "C) Estimula a equipe a buscar uma solução, oferecendo orientação quando necessário e mantendo a responsabilidade pelo resultado.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 4
+            },
+            "original": "C) Estimula a seleção a buscar uma solução, oferecendo orientação quando necessário e mantendo a responsabilidade pelo resultado."
+          },
+          {
+            "rotulo": "D) Deixa que a equipe resolva sozinha para desenvolver autonomia.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 3
+            },
+            "original": "D) Deixa que a equipe resolva sozinha para desenvolver autonomia."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 13,
+          "numeroConteudo": 8,
+          "pagina": 6,
+          "enunciadoOriginal": "Quando a seleção espera que o Jogador resolva um problema que poderia ser solucionado por eles próprios, como ele tende a agir?"
+        }
+      },
+      {
+        "ordem": 9,
+        "enunciado": "Quando o colaborador recebe uma atividade importante que poderia ser realizada por alguém da equipe, o que ele considera principalmente antes de definir quem irá executá-la?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 9,
+          "eixo": "PESSOAS"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Prioriza disponibilidade momentânea, sem considerar competências e potencial de desenvolvimento.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 1
+            },
+            "original": "A) Prioriza disponibilidade momentânea, sem considerar competências e potencial de desenvolvimento."
+          },
+          {
+            "rotulo": "B) Considera experiência prévia, mas limita a oportunidade de desenvolvimento a quem já domina a atividade.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 2
+            },
+            "original": "B) Considera experiência prévia, mas limita a oportunidade de desenvolvimento a quem já domina a atividade."
+          },
+          {
+            "rotulo": "C) Prioriza quem tem mais experiência, independentemente da oportunidade de desenvolvimento.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 3
+            },
+            "original": "C) Quem tem mais experiência, independente da oportunidade de desenvolvimento."
+          },
+          {
+            "rotulo": "D) Considera competências, potencial, resultado esperado e necessidade de suporte ao delegar.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 4
+            },
+            "original": "D) Considera competências, potencial, resultado esperado e necessidade de suporte ao delegar"
+          }
+        ],
+        "origem": {
+          "numeroPdf": 14,
+          "numeroConteudo": 9,
+          "pagina": 7,
+          "enunciadoOriginal": "Quando o Jogador recebe uma atividade importante que poderia ser realizada por alguém da seleção, o que ele considera principalmente antes de definir quem irá executá-la?"
+        }
+      },
+      {
+        "ordem": 10,
+        "enunciado": "Quando o colaborador delega uma atividade e percebe que estão fazendo de uma maneira diferente da que ele faria, como tende a agir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 10,
+          "eixo": "PESSOAS"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Avalia primeiro o resultado esperado e permite diferentes formas de execução.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 4
+            },
+            "original": "A) Avalia primeiro o resultado esperado e permite diferentes formas de execução."
+          },
+          {
+            "rotulo": "B) Interfere na execução com base na própria maneira de fazer, podendo limitar a autonomia.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 2
+            },
+            "original": "B) Interfere na execução com base na própria maneira de fazer, podendo limitar a autonomia."
+          },
+          {
+            "rotulo": "C) Assume novamente a atividade, reduzindo a oportunidade de desenvolvimento e delegação.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 1
+            },
+            "original": "C) Assume novamente a atividade, reduzindo a oportunidade de desenvolvimento e delegação."
+          },
+          {
+            "rotulo": "D) Concede autonomia, mas sem acompanhamento pode deixar de oferecer suporte quando necessário.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 3
+            },
+            "original": "D) Concede autonomia, mas sem acompanhamento pode deixar de oferecer suporte quando necessário."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 15,
+          "numeroConteudo": 10,
+          "pagina": 7,
+          "enunciadoOriginal": "Quando o Jogador delega uma atividade e percebe que estão fazendo de uma maneira diferente da que ele faria, como tende a agir?"
+        }
+      },
+      {
+        "ordem": 11,
+        "enunciado": "Quando outro colaborador demonstra potencial para assumir novas responsabilidades, mas ainda comete alguns erros durante o processo, como o colaborador avaliado tende a agir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 11,
+          "eixo": "PESSOAS"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Retira a responsabilidade diante dos erros, reduzindo a oportunidade de desenvolvimento.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 1
+            },
+            "original": "A) Retira a responsabilidade diante dos erros, reduzindo a oportunidade de desenvolvimento."
+          },
+          {
+            "rotulo": "B) Mantém a responsabilidade, oferece orientação e acompanha a evolução da pessoa.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 4
+            },
+            "original": "B) Mantém a responsabilidade, oferece orientação e acompanha a evolução da pessoa."
+          },
+          {
+            "rotulo": "C) Mantém a pessoa em atividades mais simples, limitando a oportunidade de desenvolvimento.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 2
+            },
+            "original": "C) Mantém a pessoa em atividades mais simples, limitando a oportunidade de desenvolvimento."
+          },
+          {
+            "rotulo": "D) Permite aprendizado pela prática, mas oferece pouco suporte e acompanhamento.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 3
+            },
+            "original": "D) Permite aprendizado pela prática, mas oferece pouco suporte e acompanhamento."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 16,
+          "numeroConteudo": 11,
+          "pagina": 8,
+          "enunciadoOriginal": "Quando um jogador demonstra potencial para assumir novas responsabilidades, mas ainda comete alguns erros durante o processo. Como o jogador tende a agir?"
+        }
+      },
+      {
+        "ordem": 12,
+        "enunciado": "Quando o colaborador percebe que um colaborador possui uma habilidade que ainda não está sendo aproveitada pela equipe, como tende a agir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 12,
+          "eixo": "PESSOAS"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Reconhece a habilidade, mas aguarda uma necessidade para aproveitá-la.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 2
+            },
+            "original": "A) Reconhece a habilidade, mas aguarda uma necessidade para aproveitá-la."
+          },
+          {
+            "rotulo": "B) Cria oportunidade de desenvolvimento, porém aumenta responsabilidades sem necessariamente avaliar suporte e preparo.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 3
+            },
+            "original": "B) Cria oportunidade de desenvolvimento, porém aumenta responsabilidades sem necessariamente avaliar suporte e preparo."
+          },
+          {
+            "rotulo": "C) Conversa, identifica possibilidades e cria oportunidades de desenvolvimento de forma planejada.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 4
+            },
+            "original": "C) Conversa, identifica possibilidades e cria oportunidades de desenvolvimento de forma planejada."
+          },
+          {
+            "rotulo": "D) Aguarda iniciativa do próprio colaborador e pode deixar de estimular seu desenvolvimento.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 1
+            },
+            "original": "D) Aguarda iniciativa do próprio colaborador e pode deixar de estimular seu desenvolvimento."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 17,
+          "numeroConteudo": 12,
+          "pagina": 8,
+          "enunciadoOriginal": "Quando o Jogador percebe que um colaborador possui uma habilidade que ainda não está sendo aproveitada pela equipe, como tende a agir?"
+        }
+      },
+      {
+        "ordem": 13,
+        "enunciado": "Durante uma situação de pressão, como você observa o comportamento do colaborador avaliado?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 13,
+          "eixo": "EMOCIONAL"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Continua a conversa normalmente e não demonstra fragilidade.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 1
+            },
+            "original": "A) Continua a conversa normalmente e não demonstra fragilidade."
+          },
+          {
+            "rotulo": "B) Expõe sua irritação para deixar claro o quanto a situação é grave.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 2
+            },
+            "original": "B) Expõe sua irritação para deixar claro o quanto a situação é grave."
+          },
+          {
+            "rotulo": "C) Encerra a conversa e evita retomar o assunto naquele momento.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 3
+            },
+            "original": "C) Encerra a conversa e evita retomar o assunto naquele momento."
+          },
+          {
+            "rotulo": "D) Reconhece a sua própria reação, recupera o equilíbrio e conduz a situação de maneira consciente.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 4
+            },
+            "original": "D) Reconhece a sua própria reação, recupera o equilíbrio e conduz a situação de maneira consciente."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 18,
+          "numeroConteudo": 13,
+          "pagina": 9,
+          "enunciadoOriginal": "Durante uma situação de pressão, como você observa seu comportamento?"
+        }
+      },
+      {
+        "ordem": 14,
+        "enunciado": "Quando o colaborador recebe um Feedback com o qual inicialmente não concorda, qual tende a ser sua primeira atitude?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 14,
+          "eixo": "EMOCIONAL"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Demonstra abertura ao feedback, busca compreender e reflete antes de avaliar o que pode aproveitar.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 4
+            },
+            "original": "A) A abertura ao feedback, busca compreender e reflete antes de avaliar o que pode aproveitar"
+          },
+          {
+            "rotulo": "B) Reage inicialmente justificando sua conduta, demonstrando menor abertura para ouvir.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 2
+            },
+            "original": "B) Reage inicialmente justificando sua conduta, demonstrando menor abertura para ouvir"
+          },
+          {
+            "rotulo": "C) Busca outras percepções para compreender o feedback, mas demonstra necessidade de validação externa.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 3
+            },
+            "original": "C) Busca outras percepções para compreender o feedback, mas demonstra necessidade de validação externa."
+          },
+          {
+            "rotulo": "D) Evita abordar o assunto, reduzindo a oportunidade de aprendizado e desenvolvimento.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 1
+            },
+            "original": "D) Evita abordar o assunto, reduzindo a oportunidade de aprendizado e desenvolvimento."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 19,
+          "numeroConteudo": 14,
+          "pagina": 9,
+          "enunciadoOriginal": "Quando o Jogador recebe um Feedback com o qual inicialmente não concorda, qual tende a ser sua primeira atitude?"
+        }
+      },
+      {
+        "ordem": 15,
+        "enunciado": "Durante uma conversa de orientação, quando um outro colaborador reage de forma emocional e demonstra dificuldade para ouvir o que está sendo colocado, como o colaborador tende a conduzir a situação?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 15,
+          "eixo": "EMOCIONAL"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Interrompe a conversa diante da reação emocional, deixando de conduzir a situação.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 1
+            },
+            "original": "A) Interrompe a conversa diante da reação emocional, deixando de conduzir a situação."
+          },
+          {
+            "rotulo": "B) Mantém o foco nos fatos, mas desconsidera o componente emocional presente na interação.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 2
+            },
+            "original": "B) Mantém o foco nos fatos, mas desconsidera o componente emocional presente na interação."
+          },
+          {
+            "rotulo": "C) Reconhece a emoção, mantém o objetivo da conversa e conduz a situação com equilíbrio.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 4
+            },
+            "original": "C) Reconhece a emoção, mantém o objetivo da conversa e conduz a situação com equilíbrio."
+          },
+          {
+            "rotulo": "D) Busca apoio de outra pessoa para conduzir a situação, demonstrando prudência, mas menor autonomia.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 3
+            },
+            "original": "D) Busca apoio de outra pessoa para conduzir a situação, demonstrando prudência, mas menor autonomia"
+          }
+        ],
+        "origem": {
+          "numeroPdf": 20,
+          "numeroConteudo": 15,
+          "pagina": 10,
+          "enunciadoOriginal": "Durante uma conversa de orientação, quando um outro jogador reage de forma emocional e demonstra dificuldade para ouvir o que está sendo colocado, como o Jogador tende a conduzir a situação?"
+        }
+      },
+      {
+        "ordem": 16,
+        "enunciado": "Quando o colaborador percebe que uma situação pessoal ou profissional está influenciando sua capacidade de avaliar uma decisão, como tende a agir?",
+        "tipo": "SELECAO_UNICA",
+        "obrigatoria": true,
+        "configuracao": {
+          "numero": 16,
+          "eixo": "EMOCIONAL"
+        },
+        "alternativas": [
+          {
+            "rotulo": "A) Prioriza encerrar o desconforto rapidamente, comprometendo a qualidade da decisão.",
+            "valor": {
+              "codigo": "A",
+              "pontos": 1
+            },
+            "original": "A) Prioriza encerrar o desconforto rapidamente, comprometendo a qualidade da decisão."
+          },
+          {
+            "rotulo": "B) Reconhece a interferência emocional, recupera o equilíbrio e então avalia a decisão.",
+            "valor": {
+              "codigo": "B",
+              "pontos": 4
+            },
+            "original": "B) Reconhece a interferência emocional, recupera o equilíbrio e então avalia a decisão."
+          },
+          {
+            "rotulo": "C) Evita a decisão até que o desconforto desapareça, podendo gerar postergação.",
+            "valor": {
+              "codigo": "C",
+              "pontos": 2
+            },
+            "original": "C) Evita a decisão até que o desconforto desapareça, podendo gerar postergação."
+          },
+          {
+            "rotulo": "D) Busca apoio para reduzir a interferência emocional, mas transfere parte da responsabilidade pela decisão.",
+            "valor": {
+              "codigo": "D",
+              "pontos": 3
+            },
+            "original": "D) Busca apoio para reduzir a interferência emocional, mas transfere parte da responsabilidade pela decisão."
+          }
+        ],
+        "origem": {
+          "numeroPdf": 21,
+          "numeroConteudo": 16,
+          "pagina": 10,
+          "enunciadoOriginal": "Quando o Jogador percebe que uma situação pessoal ou profissional está influenciando sua capacidade de avaliar uma decisão, como tende a agir?"
+        }
+      }
+    ],
+    "pontuacaoApl": true
+  },
+  "instrucoesAplicacao": {
+    "origem": "Instruções adicionais fornecidas pelo usuário em 27/11/2026.",
+    "objetivo": "Identificar potencial e repertório para liderança e indicar necessidades de desenvolvimento.",
+    "aplicacaoOriginal": "O candidato escolhe uma alternativa (A, B, C ou D) para cada uma das 16 situações.",
+    "decisaoIntegracao": "Usuário pediu para desconsiderar a divergência de respondente por ora e manter os instrumentos separados; não há mudança de permissões ou vinculação automática a PDIs nesta importação.",
+    "usoConjunto": "O APL deve ser analisado junto à Avaliação Cultural, que já mede os princípios e competências da cultura."
+  }
+}

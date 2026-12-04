@@ -19,11 +19,14 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "prisma:build": "node scripts/prisma-build-schema.js",
+    "prisma:check": "node scripts/prisma-build-schema.js --check && prisma validate",
+    "prisma:sync": "node scripts/prisma-sync-schema.js",
+    "prisma:test": "node --test scripts/prisma-consumer-schema.test.js",
     "prisma:generate": "npm run prisma:build && prisma generate",
-    "prisma:migrate": "npm run prisma:build && prisma migrate dev",
-    "prisma:push": "npm run prisma:build && prisma db push",
+    "prisma:migrate": "node scripts/prisma-migrations-owner.js",
+    "prisma:push": "node scripts/prisma-migrations-owner.js",
     "prisma:studio": "npm run prisma:build && prisma studio",
-    "prisma:reset": "npm run prisma:build && prisma migrate reset"
+    "prisma:reset": "node scripts/prisma-migrations-owner.js"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.0",

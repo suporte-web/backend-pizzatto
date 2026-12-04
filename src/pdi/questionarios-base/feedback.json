@@ -1,0 +1,286 @@
+{
+  "formato": 1,
+  "fonte": {
+    "arquivo": "Avaliação-Feedback (2).pdf",
+    "paginas": 6,
+    "sha256": "5f1d5d1e2786663f132558924ca3ebbdda30f561b87cf8cc6c07867b6d329e1a",
+    "metodo": "Conferência visual de todas as páginas; PDF composto por imagens."
+  },
+  "identificacaoOriginal": [
+    {
+      "numero": 1,
+      "enunciadoOriginal": "Nome do jogador?",
+      "obrigatoria": true,
+      "dadoPdi": "colaboradorNomeAbertura"
+    },
+    {
+      "numero": 2,
+      "enunciadoOriginal": "Nome do capitão",
+      "obrigatoria": true,
+      "dadoPdi": "avaliacao.responsavelUsuario"
+    },
+    {
+      "numero": 3,
+      "enunciadoOriginal": "Data da avaliação",
+      "obrigatoria": true,
+      "dadoPdi": "avaliacao.concluidaEm"
+    },
+    {
+      "numero": 4,
+      "enunciadoOriginal": "Cargo",
+      "obrigatoria": true,
+      "dadoPdi": "cargoAbertura"
+    },
+    {
+      "numero": 5,
+      "enunciadoOriginal": "Área",
+      "obrigatoria": true,
+      "dadoPdi": "departamentoAbertura",
+      "alternativasOriginais": [
+        "Almoxarife",
+        "Comercial",
+        "Contabilidade, Fiscal e Controladoria",
+        "Emissão",
+        "Estoque",
+        "GR",
+        "Gestão de Motoristas",
+        "Manutenção",
+        "Marketing",
+        "Monitoramento",
+        "Operações",
+        "Performance",
+        "Programação",
+        "Qualidade e SGI",
+        "Regulatorio",
+        "RH",
+        "SAC",
+        "Segurança do Trabalho",
+        "Suprimentos"
+      ]
+    }
+  ],
+  "secoes": [
+    {
+      "titulo": "Análise de Competências Técnicas",
+      "perguntas": [1, 2, 3, 4, 5, 6]
+    },
+    {
+      "titulo": "Análise de Competências Comportamentais",
+      "perguntas": [7, 8, 9, 10, 11, 12]
+    }
+  ],
+  "revisao": {
+    "status": "RASCUNHO_PARA_REVISAO_TD",
+    "periodoObservacao": "Último trimestre, conforme o PDF. Ajustar ao período efetivamente acompanhado no PDI antes da aplicação.",
+    "escala": {
+      "min": 1,
+      "max": 5,
+      "rotulo1Provisorio": "Necessário melhorar",
+      "rotulo5": "Destaque",
+      "confirmacaoRotulo1": "Usuário informou como hipótese: acredito que seja Necessário Melhorar.",
+      "rotulosIntermediarios": null
+    },
+    "pendencias": [
+      "Confirmar com T&D a descrição da nota 1 e das notas 2, 3 e 4.",
+      "Confirmar se a questão 5 de competência técnica e a questão aberta 6 devem continuar opcionais como no PDF.",
+      "Definir a leitura dos resultados e o tratamento de respostas opcionais, se houver cálculo futuro."
+    ],
+    "observacoes": [
+      "Comprometimento/constância (questão 1) tem conteúdo comportamental embora esteja no bloco técnico; agrupamento original preservado.",
+      "Questões 8 e 11 tratam de equilíbrio emocional/pressão, com sobreposição parcial; não são duplicatas e foram preservadas."
+    ]
+  },
+  "questionario": {
+    "tipo": "FEEDBACK",
+    "titulo": "Avaliação de Feedback",
+    "descricao": "Preenchimento pelo gestor sobre o colaborador. Considere comportamentos, resultados, competências e evolução observados no último trimestre, com exemplos concretos. Itens 1 a 6: competências técnicas; 7 a 12: competências comportamentais. Escala de 1 a 5; nota 5: Destaque. Descrições da escala e obrigatoriedade dos itens 5 e 6 pendentes de confirmação por T&D. Dados de identificação pertencem ao contexto do PDI.",
+    "perguntas": [
+      {
+        "ordem": 1,
+        "enunciado": "Demonstra comprometimento com suas responsabilidades, prazos e resultados, mantendo constância e qualidade em suas entregas?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 6,
+          "numeroConteudo": 1,
+          "pagina": 3,
+          "enunciadoOriginal": "Demonstra comprometimento com suas responsabilidades, prazos e resultados, mantendo constância e qualidade em suas entregas?"
+        }
+      },
+      {
+        "ordem": 2,
+        "enunciado": "Demonstra domínio dos conhecimentos técnicos necessários para a execução de suas atividades?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 7,
+          "numeroConteudo": 2,
+          "pagina": 3,
+          "enunciadoOriginal": "Demonstra domínio dos conhecimentos técnicos necessários para a execução de suas atividades?"
+        }
+      },
+      {
+        "ordem": 3,
+        "enunciado": "Demonstra autonomia e segurança na realização de suas atividades, considerando o nível de experiência esperado para a função?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 8,
+          "numeroConteudo": 3,
+          "pagina": 3,
+          "enunciadoOriginal": "Demonstra autonomia e segurança na realização de suas atividades, considerando o nível de experiência esperado para a função?"
+        }
+      },
+      {
+        "ordem": 4,
+        "enunciado": "Demonstra interesse e iniciativa para adquirir novos conhecimentos e aprimorar suas competências técnicas?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 9,
+          "numeroConteudo": 4,
+          "pagina": 4,
+          "enunciadoOriginal": "Demonstra interesse e iniciativa para adquirir novos conhecimentos e aprimorar suas competências técnicas?"
+        }
+      },
+      {
+        "ordem": 5,
+        "enunciado": "Aplica seus conhecimentos técnicos de forma adequada na execução das atividades e na resolução de problemas?",
+        "tipo": "ESCALA",
+        "obrigatoria": false,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 10,
+          "numeroConteudo": 5,
+          "pagina": 4,
+          "enunciadoOriginal": "Aplica seus conhecimentos técnicos de forma adequada na execução das atividades e na resolução de problemas?"
+        }
+      },
+      {
+        "ordem": 6,
+        "enunciado": "Considerando as competências técnicas, quais oportunidades de melhoria você identifica para o colaborador?",
+        "tipo": "TEXTO",
+        "obrigatoria": false,
+        "configuracao": {},
+        "origem": {
+          "numeroPdf": 11,
+          "numeroConteudo": 6,
+          "pagina": 4,
+          "enunciadoOriginal": "Considerando as competências técnicas, qual a sua percepção de melhoria para o jogador?"
+        }
+      },
+      {
+        "ordem": 7,
+        "enunciado": "Reconhece seus pontos fortes e oportunidades de desenvolvimento, demonstrando abertura para refletir, aprender e realizar mudanças quando necessário?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 12,
+          "numeroConteudo": 7,
+          "pagina": 5,
+          "enunciadoOriginal": "Reconhece seus pontos fortes e oportunidades de desenvolvimento, demonstrando abertura para refletir, aprender e realizar mudanças quando necessário?"
+        }
+      },
+      {
+        "ordem": 8,
+        "enunciado": "Demonstra inteligência emocional no ambiente de trabalho, mantendo equilíbrio diante de situações desafiadoras, lidando de forma adequada com as próprias emoções e respeitando as emoções dos demais?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 13,
+          "numeroConteudo": 8,
+          "pagina": 5,
+          "enunciadoOriginal": "Demonstra inteligência emocional no ambiente de trabalho, mantendo equilíbrio diante de situações desafiadoras, lidando de forma adequada com as próprias emoções e respeitando as emoções dos demais?"
+        }
+      },
+      {
+        "ordem": 9,
+        "enunciado": "Demonstra coerência entre o que comunica e suas atitudes, mantendo uma postura que transmite confiança e credibilidade no ambiente de trabalho?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 14,
+          "numeroConteudo": 9,
+          "pagina": 5,
+          "enunciadoOriginal": "Demonstra coerência entre o que comunica e suas atitudes, mantendo uma postura que transmite confiança e credibilidade no ambiente de trabalho?"
+        }
+      },
+      {
+        "ordem": 10,
+        "enunciado": "Comunica informações de forma clara, objetiva e adequada às diferentes situações e públicos?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 15,
+          "numeroConteudo": 10,
+          "pagina": 5,
+          "enunciadoOriginal": "Comunica informações de forma clara, objetiva e adequada às diferentes situações e públicos?"
+        }
+      },
+      {
+        "ordem": 11,
+        "enunciado": "Demonstra capacidade de lidar com situações de pressão, mudanças e possíveis conflitos de forma equilibrada, mantendo uma postura profissional e buscando soluções adequadas?",
+        "tipo": "ESCALA",
+        "obrigatoria": true,
+        "configuracao": {
+          "min": 1,
+          "max": 5
+        },
+        "origem": {
+          "numeroPdf": 16,
+          "numeroConteudo": 11,
+          "pagina": 6,
+          "enunciadoOriginal": "Demonstra capacidade de lidar com situações de pressão, mudanças e possíveis conflitos de forma equilibrada, mantendo uma postura profissional e buscando soluções adequadas?"
+        }
+      },
+      {
+        "ordem": 12,
+        "enunciado": "Considerando as competências comportamentais, quais oportunidades de melhoria você identifica para o colaborador?",
+        "tipo": "TEXTO",
+        "obrigatoria": true,
+        "configuracao": {},
+        "origem": {
+          "numeroPdf": 17,
+          "numeroConteudo": 12,
+          "pagina": 6,
+          "enunciadoOriginal": "Considerando as competências comportamentais, qual a sua percepção de melhoria para o jogador?"
+        }
+      }
+    ]
+  }
+}

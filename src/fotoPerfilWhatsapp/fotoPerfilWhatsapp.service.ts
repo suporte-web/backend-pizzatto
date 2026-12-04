@@ -4,6 +4,7 @@ import {
   NotFoundException,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { isEmail } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import * as nodemailer from 'nodemailer';
 import * as path from 'path';
@@ -175,7 +176,13 @@ export class FotoPerfilWhatsappService {
     };
   }
 
-  async updateValidacao(id: string, body: any, ip: string, user: any) {
+  async updateValidacao(
+    id: string,
+    body: any,
+    ip: string,
+    user: any,
+    emailReenvio?: string,
+  ) {
     const fotoPerfilWhatsapp = await this.prisma.fotoPerfilWhatsapp.findUnique({
       where: { id },
     });
@@ -184,11 +191,19 @@ export class FotoPerfilWhatsappService {
       throw new NotFoundException('Foto de Perfil não encontrada.');
     }
 
+    // Reenvio usa exclusivamente a decisão já registrada, nunca um status do cliente.
+    if (emailReenvio !== undefined) {
+      body = {
+        status: fotoPerfilWhatsapp.status,
+        motivo: fotoPerfilWhatsapp.motivo,
+      };
+    }
+
     if (!['APROVADO', 'REPROVADO'].includes(body.status)) {
       throw new BadRequestException('Status inválido.');
     }
 
-    const destinatario = fotoPerfilWhatsapp.email;
+    const destinatario = emailReenvio ?? fotoPerfilWhatsapp.email;
 
     if (!destinatario) {
       throw new BadRequestException(
@@ -359,6 +374,25 @@ export class FotoPerfilWhatsappService {
       );
     }
 
+    if (emailReenvio !== undefined) {
+      // Só altera o destinatário após o SMTP aceitar o envio. Preserva a revisão.
+      return this.prisma.$transaction(async (tx) => {
+        const atualizado = await tx.fotoPerfilWhatsapp.update({
+          where: { id },
+          data: { email: emailReenvio },
+        });
+        await tx.audit_logs.create({
+          data: {
+            acao: `Reenviou resultado de fotoPerfilWhatsapp de ${fotoPerfilWhatsapp.nome} após conferência do e-mail`,
+            entidade: user.name,
+            filialEntidade: user.company,
+            ipAddress: ip,
+          },
+        });
+        return atualizado;
+      });
+    }
+
     await this.prisma.audit_logs.create({
       data: {
         acao: `${body.status} foto de perfil do Whatsapp de ${fotoPerfilWhatsapp.nome}`,
@@ -513,5 +547,20 @@ export class FotoPerfilWhatsappService {
         createdAt: 'desc',
       },
     });
+  }
+
+  async updateEmailIncorretoAndResend(
+    id: string,
+    body: any,
+    ip: string,
+    user: any,
+  ) {
+    const email = typeof body?.email === 'string' ? body.email.trim() : '';
+    if (!email || email.length > 254 || !isEmail(email)) {
+      throw new BadRequestException(
+        'Informe um único e-mail válido para o reenvio.',
+      );
+    }
+    return this.updateValidacao(id, {}, ip, user, email);
   }
 }

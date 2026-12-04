@@ -1,0 +1,455 @@
+{
+  "models": {
+    "Mural": {
+      "fields": {
+        "likes": "MuralLike",
+        "comentarios": "MuralComentario",
+        "visualizados": "MuralVisualizado"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "AuditLog": {
+      "name": "audit_logs"
+    },
+    "Assinatura": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "ToDo": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "ContasEmail": {
+      "manualUpdatedAt": ["atualizadoEm"]
+    },
+    "InventarioImpressoras": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Pops": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "PlantaoConfig": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "plantonista": "PlantaoContato"
+      }
+    },
+    "PlantaoContato": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "plantoes": "PlantaoConfig"
+      }
+    },
+    "AssinaturaPadrao": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Calendario": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Politicas": {
+      "fields": {
+        "aceites": "PoliticaAceites"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "PoliticaAceites": {
+      "fields": {
+        "politica": "Politicas"
+      }
+    },
+    "MuralLike": {
+      "fields": {
+        "mural": "Mural"
+      }
+    },
+    "MuralComentario": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "mural": "Mural"
+      }
+    },
+    "PaginaInstitucional": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "BibliotecaMarca": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "UsuarioChat": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "periodosAquisitivosFerias": "PeriodoAquisitivoFerias",
+        "conversasCriadas": "Conversa",
+        "participacoes": "ParticipanteConversa",
+        "mensagens": "Mensagem",
+        "acessos": "DashboardAcesso",
+        "candidaturasInternas": "RecrutamentoInternoCandidato",
+        "observacoesCandidatura": "RecrutamentoInternoCandidatoObservacao"
+      }
+    },
+    "Conversa": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "criadoPor": "UsuarioChat",
+        "participantes": "ParticipanteConversa",
+        "mensagens": "Mensagem"
+      }
+    },
+    "ParticipanteConversa": {
+      "fields": {
+        "conversa": "Conversa",
+        "usuario": "UsuarioChat"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Mensagem": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "conversa": "Conversa",
+        "remetente": "UsuarioChat",
+        "mensagemRespondida": "Mensagem",
+        "respostas": "other_Mensagem"
+      }
+    },
+    "LinksAcesso": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Missao": {
+      "fields": {
+        "preRequisitoMissao": "Missao",
+        "missoesDependentes": "other_Missao",
+        "submissoes": "Submissao"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Submissao": {
+      "fields": {
+        "missao": "Missao",
+        "fotos": "SubmissaoFoto",
+        "comentarios": "SubmissaoComentario",
+        "reacoes": "SubmissaoReacao",
+        "denuncias": "SubmissaoDenuncia"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "SubmissaoFoto": {
+      "fields": {
+        "submissao": "Submissao"
+      }
+    },
+    "SubmissaoComentario": {
+      "fields": {
+        "submissao": "Submissao"
+      }
+    },
+    "SubmissaoReacao": {
+      "fields": {
+        "submissao": "Submissao"
+      }
+    },
+    "SubmissaoDenuncia": {
+      "fields": {
+        "submissao": "Submissao"
+      }
+    },
+    "DashboardAcesso": {
+      "arities": {
+        "usuarioChat": ""
+      },
+      "fields": {
+        "usuarioChat": "UsuarioChat"
+      }
+    },
+    "MuralVisualizado": {
+      "fields": {
+        "mural": "Mural"
+      }
+    },
+    "RecrutamentoInterno": {
+      "fields": {
+        "candidatos": "RecrutamentoInternoCandidato"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "RecrutamentoInternoCandidato": {
+      "fields": {
+        "recrutamento": "RecrutamentoInterno",
+        "colaborador": "UsuarioChat",
+        "observacoes": "RecrutamentoInternoCandidatoObservacao"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "RecrutamentoInternoCandidatoObservacao": {
+      "fields": {
+        "candidatura": "RecrutamentoInternoCandidato",
+        "criadoPor": "UsuarioChat"
+      }
+    },
+    "MotivosReprovacao": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "AreaDashboard": {
+      "fields": {
+        "dashboards": "Dashboard"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Dashboard": {
+      "fields": {
+        "area": "AreaDashboard",
+        "usuarios": "DashboardUsuario",
+        "controladores": "DashboardControlador",
+        "departamentos": "DashboardDepartamento",
+        "filiais": "DashboardFilial"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "DashboardUsuario": {
+      "fields": {
+        "dashboard": "Dashboard"
+      }
+    },
+    "DashboardControlador": {
+      "fields": {
+        "dashboard": "Dashboard"
+      }
+    },
+    "DashboardDepartamento": {
+      "fields": {
+        "dashboard": "Dashboard"
+      }
+    },
+    "DashboardFilial": {
+      "fields": {
+        "dashboard": "Dashboard"
+      }
+    },
+    "DocumentoCategoria": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "documentos": "Documento"
+      }
+    },
+    "Documento": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "categoria": "DocumentoCategoria",
+        "versoes": "DocumentoVersao",
+        "acessos": "DocumentoAcesso",
+        "leituras": "DocumentoLeitura",
+        "favoritos": "DocumentoFavorito"
+      }
+    },
+    "DocumentoVersao": {
+      "fields": {
+        "documento": "Documento",
+        "leituras": "DocumentoLeitura"
+      }
+    },
+    "DocumentoAcesso": {
+      "fields": {
+        "documento": "Documento"
+      }
+    },
+    "DocumentoLeitura": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "documento": "Documento",
+        "versao": "DocumentoVersao"
+      }
+    },
+    "DocumentoFavorito": {
+      "fields": {
+        "documento": "Documento"
+      }
+    },
+    "RecrutamentoInternoCasesSucesso": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Beneficio": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "MuralImagem": {
+      "fields": {
+        "mural": "Mural"
+      }
+    },
+    "CnpjConsulta": {
+      "fields": {
+        "dados": "CnpjDadosConsultados",
+        "certidoes": "CnpjCertidao",
+        "verificacoesSimples": "CnpjSimplesVerificacao"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "CnpjDadosConsultados": {
+      "fields": {
+        "consulta": "CnpjConsulta",
+        "cnaesSecundarios": "CnpjCnaeSecundario",
+        "socios": "CnpjSocio"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "CnpjCertidao": {
+      "fields": {
+        "consulta": "CnpjConsulta"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "CnpjCnaeSecundario": {
+      "fields": {
+        "dadosConsultados": "CnpjDadosConsultados"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "CnpjSocio": {
+      "fields": {
+        "dadosConsultados": "CnpjDadosConsultados"
+      },
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "FotoPerfilWhatsapp": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "FotoPerfilWhatsappPadrao": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "LicencaFilial": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "licencas": "Licenca"
+      }
+    },
+    "Licenca": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "filial": "LicencaFilial",
+        "versoes": "LicencaVersao"
+      }
+    },
+    "LicencaVersao": {
+      "fields": {
+        "licenca": "Licenca"
+      }
+    },
+    "FeedPublicacao": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "midias": "FeedMidia",
+        "curtidas": "FeedCurtida",
+        "comentarios": "FeedComentario",
+        "hashtags": "FeedPublicacaoHashtag"
+      }
+    },
+    "FeedCurtida": {
+      "fields": {
+        "publicacao": "FeedPublicacao"
+      }
+    },
+    "FeedMidia": {
+      "fields": {
+        "publicacao": "FeedPublicacao"
+      }
+    },
+    "FeedComentario": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "publicacao": "FeedPublicacao",
+        "likes": "FeedComentarioLike"
+      }
+    },
+    "FeedComentarioLike": {
+      "fields": {
+        "comentario": "FeedComentario"
+      }
+    },
+    "SaudeEmDia": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "SegurancaEmAcao": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "FeedHashtag": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "publicacoes": "FeedPublicacaoHashtag"
+      }
+    },
+    "FeedPublicacaoHashtag": {
+      "fields": {
+        "publicacao": "FeedPublicacao",
+        "hashtag": "FeedHashtag"
+      }
+    },
+    "Feriado": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "PeriodoAquisitivoFerias": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "usuario": "UsuarioChat",
+        "solicitacoes": "SolicitacaoFerias"
+      }
+    },
+    "SolicitacaoFerias": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "periodoAquisitivo": "PeriodoAquisitivoFerias",
+        "parcelas": "ParcelaFerias",
+        "historicos": "HistoricoSolicitacaoFerias"
+      }
+    },
+    "ParcelaFerias": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "solicitacao": "SolicitacaoFerias",
+        "documentos": "DocumentoFerias"
+      }
+    },
+    "HistoricoSolicitacaoFerias": {
+      "fields": {
+        "solicitacao": "SolicitacaoFerias"
+      }
+    },
+    "DocumentoFerias": {
+      "manualUpdatedAt": ["updatedAt"],
+      "fields": {
+        "parcela": "ParcelaFerias"
+      }
+    },
+    "CnpjSimplesVerificacao": {
+      "fields": {
+        "consulta": "CnpjConsulta"
+      }
+    },
+    "VeiculoProprietario": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "AvaliacaoFornecedores": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "Gestores": {
+      "manualUpdatedAt": ["updatedAt"]
+    },
+    "FeriadoNotificacaoEnvio": {
+      "manualUpdatedAt": ["updatedAt"]
+    }
+  },
+  "enums": {
+    "FilialFeriado": {
+      "CAMPINA_GRANDE": "Campina_Grande",
+      "CEP_PORTAO": "CEP_Port_o",
+      "COSTEIRA": "Costeira",
+      "COP_BOTICARIO": "COP___Boticario",
+      "MATRIZ": "Matriz",
+      "ARARAQUARA": "Araraquara",
+      "GUARULHOS": "Guarulhos",
+      "CAMACARI": "Cama_ari",
+      "FEIRA_DE_SANTANA": "Feira_de_Santana",
+      "SAO_GONCALO_DOS_CAMPOS": "S_o_Gon_alo_dos_Campos",
+      "VARGINHA": "Varginha",
+      "CAMPO_GRANDE": "Campo_Grande",
+      "SERRA": "Serra",
+      "REGISTRO": "Registro",
+      "ITUPEVA": "Itupeva",
+      "LOUVEIRA": "Louveira"
+    }
+  }
+}

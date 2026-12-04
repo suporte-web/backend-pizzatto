@@ -37,6 +37,7 @@ import { FeriasModule } from './ferias/ferias.module';
 import { VeiculoProprietarioModule } from './veiculoProprietario/veiculoProprietario.module';
 import { AvaliacaoFornecedoresModule } from './avaliacaoFornecedores/avaliacaoFornecedores.module';
 import { ContasEmailModule } from './contasEmail/contasEmail.module';
+import { PdiModule } from './pdi/pdi.module';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { ContasEmailModule } from './contasEmail/contasEmail.module';
     FileModule,
     InventarioImpressoraModule,
     ContasEmailModule,
+    PdiModule,
     GlpiModule,
     ToDoModule,
     PlantaoModule,
