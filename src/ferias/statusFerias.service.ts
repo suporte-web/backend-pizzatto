@@ -1,5 +1,6 @@
 import { PrismaService } from '@/prisma/prisma.service';
 import { Injectable, Logger } from '@nestjs/common';
+import { statusPeriodoSemProgramacao } from './programacaoFerias.utils';
 
 @Injectable()
 export class StatusFeriasService {
@@ -22,6 +23,7 @@ export class StatusFeriasService {
       solicitacoesEmAndamento: 0,
       solicitacoesConcluidas: 0,
       periodosDisponiveis: 0,
+      periodosEmAquisicao: 0,
       periodosProgramados: 0,
       periodosEmAndamento: 0,
       periodosConcluidos: 0,
@@ -292,6 +294,7 @@ export class StatusFeriasService {
 
       include: {
         ParcelaFerias: {
+          where: { status: { not: 'CANCELADO' } },
           select: {
             id: true,
             status: true,
@@ -301,7 +304,9 @@ export class StatusFeriasService {
     });
 
     for (const solicitacao of solicitacoes) {
-      const parcelas = solicitacao.ParcelaFerias;
+      const parcelas = solicitacao.ParcelaFerias.filter(
+        (parcela) => parcela.status !== 'CANCELADO',
+      );
 
       if (parcelas.length === 0) {
         continue;
@@ -319,7 +324,7 @@ export class StatusFeriasService {
 
       let proximoStatus: 'EM_ANDAMENTO' | 'CONCLUIDO' | null = null;
 
-      if (todasFinalizadas) {
+      if (todasFinalizadas && !solicitacao.abonoPendente) {
         proximoStatus = 'CONCLUIDO';
       } else if (iniciouAlgumaParcela && solicitacao.status === 'APROVADO') {
         proximoStatus = 'EM_ANDAMENTO';
@@ -336,6 +341,7 @@ export class StatusFeriasService {
           where: {
             id: solicitacao.id,
             status: solicitacao.status,
+            ...(statusNovo === 'CONCLUIDO' ? { abonoPendente: false } : {}),
           },
 
           data: {
@@ -404,8 +410,8 @@ export class StatusFeriasService {
      * 4. VENCIDO
      * 5. DISPONIVEL
      *
-     * Não altera períodos EM_AQUISICAO, pois eles são
-     * administrados pelo gerador de períodos.
+     * Períodos em aquisição sem programação continuam administrados pelo gerador.
+     * Reservas antecipadas canceladas retornam para EM_AQUISICAO.
      */
 
     const periodos = await this.prisma.periodoAquisitivoFerias.findMany({
@@ -419,7 +425,13 @@ export class StatusFeriasService {
         SolicitacaoFerias: {
           where: {
             status: {
-              in: ['APROVADO', 'EM_ANDAMENTO', 'CONCLUIDO'],
+              in: [
+                'AGUARDANDO_APROVACAO',
+                'APROVADO_PARCIALMENTE',
+                'APROVADO',
+                'EM_ANDAMENTO',
+                'CONCLUIDO',
+              ],
             },
           },
 
@@ -439,13 +451,16 @@ export class StatusFeriasService {
     for (const periodo of periodos) {
       const solicitacoesValidas = periodo.SolicitacaoFerias;
 
-      const parcelas = solicitacoesValidas.flatMap(
-        (solicitacao) => solicitacao.ParcelaFerias,
+      const parcelas = solicitacoesValidas.flatMap((solicitacao) =>
+        solicitacao.ParcelaFerias.filter(
+          (parcela) => parcela.status !== 'CANCELADO',
+        ),
       );
 
       const todasFinalizadas =
         parcelas.length > 0 &&
-        parcelas.every((parcela) => parcela.status === 'FERIAS_RETIRADAS');
+        parcelas.every((parcela) => parcela.status === 'FERIAS_RETIRADAS') &&
+        !solicitacoesValidas.some((s) => s.abonoPendente);
 
       const algumaEmFerias = parcelas.some(
         (parcela) => parcela.status === 'EM_FERIAS',
@@ -467,6 +482,7 @@ export class StatusFeriasService {
 
       let proximoStatus:
         | 'DISPONIVEL'
+        | 'EM_AQUISICAO'
         | 'PROGRAMADO'
         | 'EM_ANDAMENTO'
         | 'CONCLUIDO'
@@ -482,13 +498,28 @@ export class StatusFeriasService {
         proximoStatus = 'EM_ANDAMENTO';
       } else if (possuiProgramacao) {
         proximoStatus = 'PROGRAMADO';
-      } else if (hoje > this.inicioDoDiaUtc(periodo.dataLimiteConcessivo)) {
-        proximoStatus = 'VENCIDO';
       } else {
-        proximoStatus = 'DISPONIVEL';
+        proximoStatus = statusPeriodoSemProgramacao(
+          periodo,
+          hoje,
+        ) as typeof proximoStatus;
       }
 
-      if (periodo.status === proximoStatus) {
+      const diasUtilizados = Math.max(
+        periodo.diasUtilizados ?? 0,
+        parcelas
+          .filter((p) => p.status === 'FERIAS_RETIRADAS')
+          .reduce((n, p) => n + (p.quantidadeDias ?? 0), 0),
+      );
+      const diasVendidos = Math.max(
+        periodo.diasVendidos ?? 0,
+        solicitacoesValidas
+          .filter((s) => s.status === 'CONCLUIDO' && !s.abonoPendente)
+          .reduce((n, s) => n + (s.quantidadeDiasVendidos ?? 0), 0),
+      );
+      const mudouUsados = diasUtilizados !== (periodo.diasUtilizados ?? 0),
+        mudouVendidos = diasVendidos !== (periodo.diasVendidos ?? 0);
+      if (periodo.status === proximoStatus && !mudouUsados && !mudouVendidos) {
         continue;
       }
 
@@ -496,10 +527,18 @@ export class StatusFeriasService {
         where: {
           id: periodo.id,
           status: periodo.status,
+          ...(periodo.diasUtilizados !== undefined
+            ? { diasUtilizados: periodo.diasUtilizados }
+            : {}),
+          ...(periodo.diasVendidos !== undefined
+            ? { diasVendidos: periodo.diasVendidos }
+            : {}),
         },
 
         data: {
           status: proximoStatus,
+          ...(mudouUsados ? { diasUtilizados } : {}),
+          ...(mudouVendidos ? { diasVendidos } : {}),
         },
       });
 
@@ -508,6 +547,9 @@ export class StatusFeriasService {
       }
 
       switch (proximoStatus) {
+        case 'EM_AQUISICAO':
+          resultado.periodosEmAquisicao++;
+          break;
         case 'DISPONIVEL':
           resultado.periodosDisponiveis++;
           break;

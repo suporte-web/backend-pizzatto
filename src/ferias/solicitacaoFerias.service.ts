@@ -12,6 +12,10 @@ import { Prisma } from '../../generated/prisma/client';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import {
+  statusPeriodoSemProgramacao,
+  validarInicioAposAquisicao,
+} from './programacaoFerias.utils';
 
 @Injectable()
 export class SolicitacaoFeriasService {
@@ -79,6 +83,144 @@ export class SolicitacaoFeriasService {
   }
 
   async create(body: any, ip: string, user: any) {
+    return this.criarSolicitacao(body, ip, user, false);
+  }
+
+  private autorizarCadastroDP(user: any) {
+    if (
+      !user?.sam ||
+      !Array.isArray(user?.roles) ||
+      !user.roles.includes('DEPARTAMENTO_PESSOAL')
+    ) {
+      throw new ForbiddenException(
+        'Cadastro manual de férias restrito ao Departamento Pessoal.',
+      );
+    }
+  }
+
+  async periodosCadastroDP(body: any, user: any) {
+    this.autorizarCadastroDP(user);
+    return this.periodosParaCadastro(body, user, false);
+  }
+
+  async periodosCadastroEquipe(body: any, user: any) {
+    if (!String(user?.sam ?? '').trim())
+      throw new ForbiddenException(
+        'Não foi possível identificar o gestor autenticado.',
+      );
+    return this.periodosParaCadastro(body, user, true);
+  }
+
+  private async periodosParaCadastro(
+    body: any,
+    user: any,
+    somenteEquipe: boolean,
+  ) {
+    const pesquisa = String(body?.pesquisa ?? '').trim();
+    if (pesquisa.length < 2) return [];
+    return this.prisma.periodoAquisitivoFerias.findMany({
+      where: {
+        status: somenteEquipe
+          ? { in: ['DISPONIVEL', 'EM_AQUISICAO'] }
+          : 'DISPONIVEL',
+        quantidadeDiasDireito: 30,
+        diasUtilizados: 0,
+        diasVendidos: 0,
+        UsuarioChat: {
+          is: {
+            ativo: true,
+            ...(somenteEquipe
+              ? {
+                  gestorUsuario: {
+                    equals: String(user.sam).trim(),
+                    mode: 'insensitive' as const,
+                  },
+                  usuario: {
+                    not: String(user.sam).trim(),
+                    mode: 'insensitive' as const,
+                  },
+                }
+              : {}),
+            OR: [
+              { nome: { contains: pesquisa, mode: 'insensitive' } },
+              { usuario: { contains: pesquisa, mode: 'insensitive' } },
+            ],
+            afastamentosFerias: { none: { dataRetorno: null } },
+            PeriodoAquisitivoFerias: { none: { status: 'AFASTADO' } },
+          },
+        },
+      },
+      select: {
+        id: true,
+        anoVigencia: true,
+        dataInicioAquisitivo: true,
+        dataFimAquisitivo: true,
+        dataLimiteConcessivo: true,
+        quantidadeDiasDireito: true,
+        diasUtilizados: true,
+        diasVendidos: true,
+        status: true,
+        UsuarioChat: {
+          select: {
+            nome: true,
+            usuario: true,
+            cargo: true,
+            empresa: true,
+            gestorNome: true,
+          },
+        },
+      },
+      orderBy: [
+        { UsuarioChat: { nome: 'asc' } },
+        { anoVigencia: 'asc' },
+        { id: 'asc' },
+      ],
+      take: 30,
+    });
+  }
+
+  async createManualDP(body: any, ip: string, user: any) {
+    this.autorizarCadastroDP(user);
+    if (body?.modalidade !== 'DIAS_20_10_VENDIDOS') {
+      throw new BadRequestException(
+        'O cadastro manual do DP permite somente 20 dias de férias + 10 dias vendidos.',
+      );
+    }
+    return this.criarSolicitacao(body, ip, user, true);
+  }
+
+  private validarVinculoEquipe(colaborador: any, user: any) {
+    const sam = String(user?.sam ?? '')
+      .trim()
+      .toLowerCase();
+    if (
+      !sam ||
+      !colaborador?.ativo ||
+      String(colaborador.gestorUsuario ?? '')
+        .trim()
+        .toLowerCase() !== sam ||
+      String(colaborador.usuario ?? '')
+        .trim()
+        .toLowerCase() === sam
+    ) {
+      throw new ForbiddenException(
+        'Só é permitido solicitar férias para colaboradores ativos da sua própria equipe.',
+      );
+    }
+  }
+
+  async createEquipe(body: any, ip: string, user: any) {
+    return this.criarSolicitacao(body, ip, user, false, true);
+  }
+
+  private async criarSolicitacao(
+    body: any,
+    ip: string,
+    user: any,
+    manualDP: boolean,
+    solicitarEquipe = false,
+  ) {
+    const emNomeColaborador = manualDP || solicitarEquipe;
     if (!body.periodoAquisitivoId) {
       throw new BadRequestException('Período aquisitivo é obrigatório.');
     }
@@ -99,12 +241,24 @@ export class SolicitacaoFeriasService {
       );
     }
 
+    const periodoManual = emNomeColaborador
+      ? await this.prisma.periodoAquisitivoFerias.findUnique({
+          where: { id: body.periodoAquisitivoId },
+          select: { usuarioId: true },
+        })
+      : null;
+    if (emNomeColaborador && !periodoManual)
+      throw new BadRequestException('Período aquisitivo não encontrado.');
     const usuarioChat = await this.prisma.usuarioChat.findFirst({
       where: {
-        usuario: {
-          equals: String(usuarioAd),
-          mode: 'insensitive',
-        },
+        ...(emNomeColaborador
+          ? { id: periodoManual!.usuarioId }
+          : {
+              usuario: {
+                equals: String(usuarioAd),
+                mode: 'insensitive',
+              },
+            }),
       },
     });
 
@@ -113,6 +267,8 @@ export class SolicitacaoFeriasService {
         'Usuário não encontrado no cadastro da Intranet.',
       );
     }
+
+    if (solicitarEquipe) this.validarVinculoEquipe(usuarioChat, user);
 
     if (!usuarioChat.ativo) {
       throw new BadRequestException(
@@ -129,14 +285,29 @@ export class SolicitacaoFeriasService {
     const periodo = await this.regras.validarPeriodoDisponivel(
       body.periodoAquisitivoId,
       usuarioChat.id,
+      solicitarEquipe,
     );
+    if (
+      emNomeColaborador &&
+      (periodo.quantidadeDiasDireito !== 30 ||
+        periodo.diasUtilizados !== 0 ||
+        periodo.diasVendidos !== 0)
+    ) {
+      throw new BadRequestException(
+        'O cadastro para o colaborador exige um período com saldo integral de 30 dias.',
+      );
+    }
 
     const configuracao = this.regras.validarParcelas(
       body.modalidade,
       body.parcelas,
     );
 
-    this.regras.validarModalidadeMotorista(body.modalidade, usuarioChat.cargo);
+    if (!manualDP)
+      this.regras.validarModalidadeMotorista(
+        body.modalidade,
+        usuarioChat.cargo,
+      );
 
     const parcelasCalculadas: {
       ordem: number;
@@ -152,6 +323,8 @@ export class SolicitacaoFeriasService {
       const quantidadeDias = configuracao.parcelas[index];
 
       const dataInicio = this.converterData(parcelaRecebida.dataInicio);
+
+      validarInicioAposAquisicao(dataInicio, periodo.dataFimAquisitivo);
 
       this.regras.validarAntecedenciaMinima(dataInicio);
 
@@ -211,7 +384,60 @@ export class SolicitacaoFeriasService {
       );
     }
 
-    const manager = user?.manager;
+    let manager = user?.manager;
+    if (solicitarEquipe)
+      manager = {
+        sam: String(user.sam).trim(),
+        name: user.name ?? usuarioChat.gestorNome,
+        mail: user.mail ?? usuarioChat.gestorEmail,
+      };
+    let gerente: {
+      usuario: string;
+      nome: string | null;
+      email: string | null;
+    } | null = null;
+    if (manualDP) {
+      const gestor = usuarioChat.gestorUsuario
+        ? await this.prisma.usuarioChat.findFirst({
+            where: {
+              ativo: true,
+              usuario: {
+                equals: usuarioChat.gestorUsuario,
+                mode: 'insensitive',
+              },
+            },
+          })
+        : null;
+      const superior = gestor?.gestorUsuario
+        ? await this.prisma.usuarioChat.findFirst({
+            where: {
+              ativo: true,
+              usuario: { equals: gestor.gestorUsuario, mode: 'insensitive' },
+            },
+          })
+        : null;
+      const identidades = [
+        usuarioChat.usuario,
+        gestor?.usuario,
+        superior?.usuario,
+      ].map((v) =>
+        String(v ?? '')
+          .trim()
+          .toLowerCase(),
+      );
+      if (
+        !gestor ||
+        !superior ||
+        identidades.some((v) => !v) ||
+        new Set(identidades).size !== 3
+      ) {
+        throw new BadRequestException(
+          'Cadastre a hierarquia do colaborador: gestor e superior do gestor ativos e distintos são obrigatórios para as duas aprovações.',
+        );
+      }
+      manager = { sam: gestor.usuario, name: gestor.nome, mail: gestor.email };
+      gerente = superior;
+    }
 
     if (!manager?.sam) {
       throw new BadRequestException(
@@ -224,6 +450,33 @@ export class SolicitacaoFeriasService {
     const gestorEmail = manager.mail ?? null;
 
     const novaSolicitacao = await this.prisma.$transaction(async (tx) => {
+      // Mesma trava usada pelo registro de afastamentos: evita aprovar a reserva
+      // com uma leitura anterior ao afastamento ou ao reinício do ciclo.
+      await this.regras.validarColaboradorNaoAfastado(periodo.usuarioId, tx);
+      if (solicitarEquipe) {
+        const colaboradorAtual = await tx.usuarioChat.findFirst({
+          where: { id: periodo.usuarioId },
+        });
+        this.validarVinculoEquipe(colaboradorAtual, user);
+      }
+      const periodoAtual = await tx.periodoAquisitivoFerias.findUnique({
+        where: { id: periodo.id },
+      });
+      if (
+        !periodoAtual ||
+        !(
+          solicitarEquipe ? ['DISPONIVEL', 'EM_AQUISICAO'] : ['DISPONIVEL']
+        ).includes(periodoAtual.status) ||
+        periodoAtual.quantidadeDiasDireito !== periodo.quantidadeDiasDireito ||
+        +periodoAtual.dataFimAquisitivo !== +periodo.dataFimAquisitivo ||
+        +periodoAtual.dataLimiteConcessivo !== +periodo.dataLimiteConcessivo ||
+        (emNomeColaborador &&
+          (periodoAtual.diasUtilizados !== 0 ||
+            periodoAtual.diasVendidos !== 0))
+      )
+        throw new BadRequestException(
+          'O período ou o afastamento do colaborador foi alterado. Recarregue antes de solicitar férias.',
+        );
       const solicitacao = await tx.solicitacaoFerias.create({
         data: {
           periodoAquisitivoId: periodo.id,
@@ -251,6 +504,14 @@ export class SolicitacaoFeriasService {
           gestorUsuario,
           gestorNome,
           gestorEmail,
+          ...(manualDP
+            ? {
+                criadoManualmenteDP: true,
+                gerenteUsuario: gerente!.usuario,
+                gerenteNome: gerente!.nome,
+                gerenteEmail: gerente!.email,
+              }
+            : {}),
         },
       });
 
@@ -284,21 +545,46 @@ export class SolicitacaoFeriasService {
 
           tipoEvento: 'CRIACAO',
 
-          descricao: 'Solicitação de férias criada pelo colaborador.',
+          descricao: manualDP
+            ? 'Solicitação de 20 dias + 10 vendidos cadastrada manualmente pelo DP. Requer aprovação do gestor e do superior do gestor.'
+            : solicitarEquipe
+              ? 'Solicitação de férias criada pelo gestor em nome do colaborador. Aguardando aprovação do gestor solicitante.'
+              : 'Solicitação de férias criada pelo colaborador.',
 
           statusAnterior: null,
 
           statusNovo: 'AGUARDANDO_APROVACAO',
 
-          responsavelUsuario: usuarioChat.usuario,
+          responsavelUsuario: emNomeColaborador
+            ? user.sam
+            : usuarioChat.usuario,
 
-          responsavelNome: usuarioChat.nome,
+          responsavelNome: emNomeColaborador
+            ? (user.name ?? user.sam)
+            : usuarioChat.nome,
 
-          responsavelEmail: usuarioChat.email,
+          responsavelEmail: emNomeColaborador
+            ? (user.mail ?? null)
+            : usuarioChat.email,
 
           ipAddress: ip,
 
           dadosNovos: {
+            ...(solicitarEquipe
+              ? {
+                  solicitadoPeloGestor: true,
+                  colaboradorUsuario: usuarioChat.usuario,
+                  gestorUsuario,
+                }
+              : {}),
+            ...(manualDP
+              ? {
+                  criadoManualmenteDP: true,
+                  colaboradorUsuario: usuarioChat.usuario,
+                  gestorUsuario,
+                  gerenteUsuario: gerente!.usuario,
+                }
+              : {}),
             modalidade: body.modalidade,
 
             quantidadeDiasFerias,
@@ -413,10 +699,7 @@ export class SolicitacaoFeriasService {
       });
     }
 
-    if (
-      tipoVisualizacao === 'PARA_APROVAR' ||
-      tipoVisualizacao === 'MINHA_EQUIPE'
-    ) {
+    if (tipoVisualizacao === 'MINHA_EQUIPE') {
       where.AND.push({
         gestorUsuario: {
           equals: usuarioAd,
@@ -427,8 +710,45 @@ export class SolicitacaoFeriasService {
 
     if (tipoVisualizacao === 'PARA_APROVAR') {
       where.AND.push({
+        OR: [
+          {
+            gestorUsuario: { equals: usuarioAd, mode: 'insensitive' },
+            criadoManualmenteDP: false,
+            replanejamentoDP: false,
+            ParcelaFerias: { some: { status: 'AGUARDANDO_APROVACAO' } },
+          },
+          {
+            gestorUsuario: { equals: usuarioAd, mode: 'insensitive' },
+            criadoManualmenteDP: true,
+            replanejamentoDP: false,
+            ParcelaFerias: {
+              some: { status: 'AGUARDANDO_APROVACAO', aprovacaoGestorEm: null },
+            },
+          },
+          {
+            gerenteUsuario: { equals: usuarioAd, mode: 'insensitive' },
+            criadoManualmenteDP: true,
+            replanejamentoDP: false,
+            ParcelaFerias: {
+              some: {
+                status: 'APROVADO_PARCIALMENTE',
+                aprovacaoGestorEm: { not: null },
+              },
+            },
+          },
+          {
+            gestorUsuario: { equals: usuarioAd, mode: 'insensitive' },
+            replanejamentoDP: true,
+            OR: [
+              { ParcelaFerias: { some: { status: 'AGUARDANDO_APROVACAO' } } },
+              { abonoPendente: true },
+            ],
+          },
+        ],
+      });
+      where.AND.push({
         status: {
-          in: ['AGUARDANDO_APROVACAO', 'APROVADO_PARCIALMENTE'],
+          in: ['AGUARDANDO_APROVACAO', 'APROVADO_PARCIALMENTE', 'EM_ANDAMENTO'],
         },
       });
     }
@@ -437,7 +757,9 @@ export class SolicitacaoFeriasService {
       const roles = Array.isArray(user?.roles) ? user.roles : [];
 
       const podeVisualizarTodas =
-        roles.includes('PESSOAS_E_CULTURA') || roles.includes('ADMIN');
+        roles.includes('PESSOAS_E_CULTURA') ||
+        roles.includes('ADMIN') ||
+        roles.includes('DEPARTAMENTO_PESSOAL');
 
       if (!podeVisualizarTodas) {
         throw new BadRequestException(
@@ -623,6 +945,197 @@ export class SolicitacaoFeriasService {
     };
   }
 
+  private async aprovarManualDP(
+    parcelaId: string,
+    ip: string,
+    user: any,
+    solicitacao: any,
+  ) {
+    const usuario = String(user?.sam ?? '')
+      .trim()
+      .toLowerCase();
+    const usuarioId = solicitacao.PeriodoAquisitivoFerias.usuarioId;
+    const colaborador = String(
+      solicitacao.PeriodoAquisitivoFerias.UsuarioChat?.usuario ?? '',
+    )
+      .trim()
+      .toLowerCase();
+    if (!usuario || usuario === colaborador)
+      throw new ForbiddenException(
+        'Não é permitido aprovar as próprias férias.',
+      );
+    const identidade = {
+      usuario: String(user.sam).trim(),
+      nome: user.name ?? user.sam,
+      email: user.mail ?? null,
+    };
+    for (let tentativa = 1; tentativa <= 3; tentativa++) {
+      try {
+        await this.prisma.$transaction(
+          async (tx) => {
+            await this.regras.validarColaboradorNaoAfastado(usuarioId, tx);
+            const atual = await tx.solicitacaoFerias.findUnique({
+              where: { id: solicitacao.id },
+            });
+            if (
+              !atual?.criadoManualmenteDP ||
+              atual.modalidade !== 'DIAS_20_10_VENDIDOS' ||
+              !['AGUARDANDO_APROVACAO', 'APROVADO_PARCIALMENTE'].includes(
+                atual.status,
+              )
+            ) {
+              throw new BadRequestException(
+                'Esta solicitação não está disponível para aprovação.',
+              );
+            }
+            const parcela = await tx.parcelaFerias.findUnique({
+              where: { id: parcelaId },
+            });
+            if (!parcela || parcela.solicitacaoId !== atual.id)
+              throw new BadRequestException(
+                'Parcela não encontrada nesta solicitação.',
+              );
+            const primeiraEtapa =
+              parcela.status === 'AGUARDANDO_APROVACAO' &&
+              !parcela.aprovacaoGestorEm;
+            const segundaEtapa =
+              parcela.status === 'APROVADO_PARCIALMENTE' &&
+              !!parcela.aprovacaoGestorEm;
+            const gestor = String(atual.gestorUsuario ?? '')
+              .trim()
+              .toLowerCase();
+            const gerente = String(atual.gerenteUsuario ?? '')
+              .trim()
+              .toLowerCase();
+            if (
+              !gestor ||
+              !gerente ||
+              gestor === gerente ||
+              gestor === colaborador ||
+              gerente === colaborador
+            ) {
+              throw new BadRequestException(
+                'A hierarquia das duas aprovações está incompleta ou inválida.',
+              );
+            }
+            if (!primeiraEtapa && !segundaEtapa)
+              throw new BadRequestException(
+                'Esta parcela já foi aprovada ou teve o status alterado.',
+              );
+            if (
+              (primeiraEtapa && usuario !== gestor) ||
+              (segundaEtapa && usuario !== gerente)
+            ) {
+              throw new ForbiddenException(
+                primeiraEtapa
+                  ? 'A aprovação do gestor deve ocorrer antes da aprovação do gerente.'
+                  : 'A aprovação final deve ser feita pelo superior do gestor.',
+              );
+            }
+            if (
+              segundaEtapa &&
+              String(parcela.aprovacaoGestorUsuario ?? '')
+                .trim()
+                .toLowerCase() !== gestor
+            ) {
+              throw new BadRequestException(
+                'A primeira aprovação não corresponde ao gestor responsável.',
+              );
+            }
+            const aprovadoEm = new Date();
+            const statusNovo = primeiraEtapa
+              ? 'APROVADO_PARCIALMENTE'
+              : 'APROVADO';
+            const resultado = await tx.parcelaFerias.updateMany({
+              where: {
+                id: parcelaId,
+                solicitacaoId: atual.id,
+                status: parcela.status,
+                aprovacaoGestorEm: parcela.aprovacaoGestorEm,
+              },
+              data: primeiraEtapa
+                ? {
+                    status: statusNovo,
+                    aprovacaoGestorUsuario: identidade.usuario,
+                    aprovacaoGestorNome: identidade.nome,
+                    aprovacaoGestorEmail: identidade.email,
+                    aprovacaoGestorEm: aprovadoEm,
+                  }
+                : {
+                    status: statusNovo,
+                    aprovadoPorUsuario: identidade.usuario,
+                    aprovadoPorNome: identidade.nome,
+                    aprovadoPorEmail: identidade.email,
+                    aprovadoEm,
+                  },
+            });
+            if (resultado.count !== 1)
+              throw new BadRequestException(
+                'A aprovação foi alterada simultaneamente. Atualize a listagem.',
+              );
+            await tx.solicitacaoFerias.update({
+              where: { id: atual.id },
+              data: {
+                status: statusNovo,
+                ...(primeiraEtapa
+                  ? {}
+                  : {
+                      aprovadoPorUsuario: identidade.usuario,
+                      aprovadoPorNome: identidade.nome,
+                      aprovadoPorEmail: identidade.email,
+                      aprovadoEm,
+                    }),
+              },
+            });
+            await tx.historicoSolicitacaoFerias.create({
+              data: {
+                solicitacaoId: atual.id,
+                tipoEvento: 'APROVACAO',
+                statusAnterior: atual.status,
+                statusNovo,
+                descricao: primeiraEtapa
+                  ? 'Gestor aprovou o cadastro manual do DP. Aguardando aprovação do superior do gestor.'
+                  : 'Superior do gestor aprovou o cadastro manual do DP. Duas aprovações concluídas.',
+                responsavelUsuario: identidade.usuario,
+                responsavelNome: identidade.nome,
+                responsavelEmail: identidade.email,
+                ipAddress: ip,
+                dadosNovos: {
+                  parcelaId,
+                  etapa: primeiraEtapa ? 'GESTOR' : 'GERENTE',
+                  statusParcela: statusNovo,
+                  aprovadoPorUsuario: identidade.usuario,
+                  aprovadoEm: aprovadoEm.toISOString(),
+                },
+              },
+            });
+          },
+          {
+            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+            maxWait: 5000,
+            timeout: 10000,
+          },
+        );
+        break;
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2034' &&
+          tentativa < 3
+        )
+          continue;
+        throw error;
+      }
+    }
+    return this.prisma.solicitacaoFerias.findUnique({
+      where: { id: solicitacao.id },
+      include: {
+        ParcelaFerias: { orderBy: { ordem: 'asc' } },
+        HistoricoSolicitacaoFerias: { orderBy: { createdAt: 'desc' } },
+      },
+    });
+  }
+
   async aprovarSolicitacao(
     parcelaId: string,
     ip: string,
@@ -689,6 +1202,10 @@ export class SolicitacaoFeriasService {
       );
     }
 
+    if (solicitacao.criadoManualmenteDP && !solicitacao.replanejamentoDP) {
+      return this.aprovarManualDP(parcelaId, ip, user, solicitacao);
+    }
+
     // 2. Validar status da parcela
     if (parcela.status !== 'AGUARDANDO_APROVACAO') {
       throw new BadRequestException(
@@ -697,7 +1214,11 @@ export class SolicitacaoFeriasService {
     }
 
     // 3. Validar status da solicitação
-    const statusPermitidos = ['AGUARDANDO_APROVACAO', 'APROVADO_PARCIALMENTE'];
+    const statusPermitidos = [
+      'AGUARDANDO_APROVACAO',
+      'APROVADO_PARCIALMENTE',
+      ...(solicitacao.replanejamentoDP ? ['EM_ANDAMENTO'] : []),
+    ];
 
     if (!statusPermitidos.includes(solicitacao.status)) {
       throw new BadRequestException(
@@ -724,6 +1245,13 @@ export class SolicitacaoFeriasService {
     const gestorSolicitacao = solicitacao.gestorUsuario.trim().toLowerCase();
 
     const usuarioAutenticado = String(usuarioAd).trim().toLowerCase();
+    if (
+      solicitacao.replanejamentoDP &&
+      gestorSolicitacao !== usuarioAutenticado
+    )
+      throw new ForbiddenException(
+        'Somente o gestor responsável pode aprovar as novas parcelas replanejadas.',
+      );
 
     let tipoAprovador: 'GESTOR_DIRETO' | 'GESTOR_SUPERIOR';
 
@@ -751,6 +1279,9 @@ export class SolicitacaoFeriasService {
     }
 
     // 5. Dados do aprovador
+    await this.regras.validarColaboradorNaoAfastado(
+      solicitacao.PeriodoAquisitivoFerias.usuarioId,
+    );
     const aprovadoPorUsuario = user?.sam ?? null;
     const aprovadoPorNome = user?.name ?? null;
     const aprovadoPorEmail = user?.mail ?? null;
@@ -762,6 +1293,10 @@ export class SolicitacaoFeriasService {
       try {
         await this.prisma.$transaction(
           async (tx) => {
+            await this.regras.validarColaboradorNaoAfastado(
+              solicitacao.PeriodoAquisitivoFerias.usuarioId,
+              tx,
+            );
             // Consultar novamente a solicitação dentro da transação
             const solicitacaoAtual = await tx.solicitacaoFerias.findUnique({
               where: {
@@ -771,6 +1306,7 @@ export class SolicitacaoFeriasService {
               select: {
                 id: true,
                 status: true,
+                abonoPendente: true,
               },
             });
 
@@ -848,6 +1384,7 @@ export class SolicitacaoFeriasService {
             const parcelasAtualizadas = await tx.parcelaFerias.findMany({
               where: {
                 solicitacaoId: solicitacao.id,
+                status: { not: 'CANCELADO' },
               },
 
               select: {
@@ -869,16 +1406,29 @@ export class SolicitacaoFeriasService {
 
             const quantidadeParcelas = parcelasAtualizadas.length;
 
-            const quantidadeAprovadas = parcelasAtualizadas.filter(
-              (item) => item.status === 'APROVADO',
+            const quantidadeAprovadas = parcelasAtualizadas.filter((item) =>
+              [
+                'APROVADO',
+                'DOCUMENTO_DISPONIVEL',
+                'DOCUMENTO_ASSINADO',
+                'EM_FERIAS',
+                'FERIAS_RETIRADAS',
+              ].includes(item.status),
             ).length;
 
-            const todasAprovadas = quantidadeAprovadas === quantidadeParcelas;
+            const todasAprovadas =
+              quantidadeAprovadas === quantidadeParcelas &&
+              !solicitacaoAtual.abonoPendente;
 
             // 9. Definir o status geral da solicitação
-            const novoStatusSolicitacao = todasAprovadas
-              ? 'APROVADO'
-              : 'APROVADO_PARCIALMENTE';
+            const iniciouFerias = parcelasAtualizadas.some((item) =>
+              ['EM_FERIAS', 'FERIAS_RETIRADAS'].includes(item.status),
+            );
+            const novoStatusSolicitacao = iniciouFerias
+              ? 'EM_ANDAMENTO'
+              : todasAprovadas
+                ? 'APROVADO'
+                : 'APROVADO_PARCIALMENTE';
 
             // 10. Atualizar a solicitação
             await tx.solicitacaoFerias.update({
@@ -1094,6 +1644,14 @@ export class SolicitacaoFeriasService {
      */
 
     const statusBloqueados = ['EM_FERIAS', 'FERIAS_RETIRADAS', 'CANCELADO'];
+    if (
+      solicitacao.ParcelaFerias.some((p) =>
+        ['FERIAS_RETIRADAS', 'EM_FERIAS'].includes(p.status),
+      )
+    )
+      throw new BadRequestException(
+        'Use o replanejamento de modalidade do DP para preservar as parcelas já retiradas.',
+      );
 
     if (statusBloqueados.includes(String(solicitacao.status))) {
       throw new BadRequestException(
@@ -1109,6 +1667,8 @@ export class SolicitacaoFeriasService {
       );
     }
 
+    await this.regras.validarColaboradorNaoAfastado(usuarioChat.id);
+
     /*
      * ================================
      * Modalidade
@@ -1120,7 +1680,17 @@ export class SolicitacaoFeriasService {
       body.parcelas,
     );
 
-    this.regras.validarModalidadeMotorista(body.modalidade, usuarioChat.cargo);
+    if (solicitacao.criadoManualmenteDP) {
+      if (body.modalidade !== 'DIAS_20_10_VENDIDOS')
+        throw new BadRequestException(
+          'O cadastro manual do DP deve permanecer em 20 dias + 10 vendidos.',
+        );
+    } else {
+      this.regras.validarModalidadeMotorista(
+        body.modalidade,
+        usuarioChat.cargo,
+      );
+    }
 
     /*
      * ================================
@@ -1143,6 +1713,10 @@ export class SolicitacaoFeriasService {
 
       const dataInicio = this.converterData(parcelaRecebida.dataInicio);
 
+      validarInicioAposAquisicao(
+        dataInicio,
+        solicitacao.PeriodoAquisitivoFerias.dataFimAquisitivo,
+      );
       this.regras.validarAntecedenciaMinima(dataInicio);
 
       this.regras.validarDiaSemana(dataInicio);
@@ -1238,6 +1812,17 @@ export class SolicitacaoFeriasService {
       /*
        * Solicitação volta para aprovação
        */
+      await this.regras.validarColaboradorNaoAfastado(usuarioChat.id, tx);
+      const parcelaProtegida = await tx.parcelaFerias.findFirst({
+        where: {
+          solicitacaoId: solicitacao.id,
+          status: { in: ['FERIAS_RETIRADAS', 'EM_FERIAS'] },
+        },
+      });
+      if (parcelaProtegida)
+        throw new BadRequestException(
+          'Use o replanejamento do DP para preservar as parcelas já retiradas.',
+        );
       await tx.solicitacaoFerias.update({
         where: {
           id: solicitacao.id,
@@ -1267,11 +1852,16 @@ export class SolicitacaoFeriasService {
       /*
        * Remove parcelas antigas
        */
-      await tx.parcelaFerias.deleteMany({
+      const removidas = await tx.parcelaFerias.deleteMany({
         where: {
           solicitacaoId: solicitacao.id,
+          status: { notIn: ['FERIAS_RETIRADAS', 'EM_FERIAS'] },
         },
       });
+      if (removidas.count !== solicitacao.ParcelaFerias.length)
+        throw new BadRequestException(
+          'Uma parcela passou a estar em férias ou foi retirada. Reabra a solicitação; o histórico foi preservado.',
+        );
 
       /*
        * Cria novamente as parcelas
@@ -1451,6 +2041,8 @@ export class SolicitacaoFeriasService {
       );
     }
 
+    await this.regras.validarColaboradorNaoAfastado(usuarioChat.id);
+
     // Apenas parcelas ainda não aprovadas.
     if (parcela.status !== 'AGUARDANDO_APROVACAO') {
       throw new BadRequestException(
@@ -1489,6 +2081,10 @@ export class SolicitacaoFeriasService {
     }
 
     // Reutiliza as regras existentes.
+    validarInicioAposAquisicao(
+      novaDataInicio,
+      solicitacao.PeriodoAquisitivoFerias.dataFimAquisitivo,
+    );
     this.regras.validarAntecedenciaMinima(novaDataInicio);
     this.regras.validarDiaSemana(novaDataInicio);
 
@@ -1503,7 +2099,9 @@ export class SolicitacaoFeriasService {
 
     // Simula a alteração para validar todas as parcelas em conjunto.
     // Nenhuma outra parcela será modificada no banco.
-    const parcelasParaValidacao = solicitacao.ParcelaFerias.map((item) => ({
+    const parcelasParaValidacao = solicitacao.ParcelaFerias.filter(
+      (item) => item.status !== 'CANCELADO',
+    ).map((item) => ({
       ordem: item.ordem,
       quantidadeDias: item.quantidadeDias,
       dataInicio: item.id === parcela.id ? novaDataInicio : item.dataInicio,
@@ -1537,6 +2135,7 @@ export class SolicitacaoFeriasService {
 
     // Transação com verificação condicional de status.
     const resultado = await this.prisma.$transaction(async (tx) => {
+      await this.regras.validarColaboradorNaoAfastado(usuarioChat.id, tx);
       const atualizacao = await tx.parcelaFerias.updateMany({
         where: {
           id: parcela.id,
@@ -1709,19 +2308,30 @@ export class SolicitacaoFeriasService {
       });
 
       /*
-       * Como a solicitação deixou de consumir
-       * o período aquisitivo, ele volta a ficar
-       * disponível.
+       * Libera a reserva respeitando a aquisição, o prazo concessivo
+       * e os status protegidos do período.
        */
-      await tx.periodoAquisitivoFerias.update({
+      const periodoLiberado = await tx.periodoAquisitivoFerias.findUnique({
+        where: { id: solicitacao.periodoAquisitivoId },
+      });
+      if (!periodoLiberado)
+        throw new BadRequestException(
+          'Período aquisitivo não encontrado ao cancelar.',
+        );
+      const liberacao = await tx.periodoAquisitivoFerias.updateMany({
         where: {
           id: solicitacao.periodoAquisitivoId,
+          status: periodoLiberado.status,
         },
 
         data: {
-          status: 'DISPONIVEL',
+          status: statusPeriodoSemProgramacao(periodoLiberado),
         },
       });
+      if (liberacao.count !== 1)
+        throw new BadRequestException(
+          'O período foi alterado simultaneamente. Atualize antes de cancelar.',
+        );
 
       await tx.historicoSolicitacaoFerias.create({
         data: {

@@ -17,6 +17,10 @@ Consulta diretamente pelo Prisma a tabela `Gestores` no PostgreSQL compartilhado
 
 Somente gestores ativos, com recebimento habilitado, e-mail válido e filial correspondente recebem. Cada grupo pendente é enviado em uma única mensagem com os gestores em CCO, preservando seus endereços. O histórico continua individual na tabela `FeriadoNotificacaoEnvio`.
 
+O endereço de `FERIADOS_EMAIL_GRH` também participa do mesmo envio em CCO, para todas as filiais. Não depende de cadastro como gestor e recebe mesmo quando não há gestores elegíveis. Uma falha na consulta dos gestores continua bloqueando a ocorrência. O endereço é normalizado e não é duplicado caso já pertença a um gestor do grupo.
+
+O GRH tem controle individual de aceite, rejeição e entrega incerta, seguindo as mesmas regras contra duplicidade. No histórico, sua identidade técnica em `gestorId` é `d8b9a9b7-39d3-4eb1-bf3b-e47b3f66409e`, sem vínculo com uma conta do AD. Isso usa a estrutura existente, sem migration. Se somente o GRH for rejeitado, a nova tentativa inclui apenas seu endereço; se ele já foi aceito, não volta a receber por causa de uma falha de outro destinatário.
+
 Reservas e novas tentativas usam uma transação e uma trava por ocorrência. Registros já aceitos pelo SMTP nunca são incluídos novamente. Os limites de destinatários do servidor precisam comportar o grupo; não há divisão automática em várias mensagens.
 
 ## Resultados e novas tentativas
@@ -36,6 +40,8 @@ Uma tentativa comprovadamente não entregue pode usar o e-mail atual corrigido n
 O Cron é registrado pelo `FeriadosModule` e pelo `ScheduleModule` do aplicativo. Não é necessário criar chave de ativação no `.env`.
 
 Permanecem necessárias as configurações normais de conexão ao banco compartilhado e `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM`. Para comunicados que abrangem Costeira, `FERIADOS_EMAIL_GRH` informa o endereço completo do GRH usado no corpo da mensagem. Os dados de conexão e o endereço do GRH não são controles de ativação.
+
+`FERIADOS_EMAIL_GRH` também define o destinatário adicional. Se informado, deve conter um único endereço válido. Sem essa configuração, feriados fora de Costeira mantêm o envio apenas aos gestores; Costeira continua exigindo o endereço para o texto de reembolso. A configuração é lida em cada execução do Cron.
 
 ## Validação
 

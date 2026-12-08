@@ -4,6 +4,7 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { GestaoDocumentosService } from './gestaoDocumentos.service';
 import { GestaoDocumentosController } from './gestaoDocumentos.controller';
 import { DocumentoNotificacaoService } from './documentoNotificacao.service';
+import { RelatorioDocumentosService } from './relatorioDocumentos.service';
 
 @Module({
   imports: [AuthModule],
@@ -12,6 +13,7 @@ import { DocumentoNotificacaoService } from './documentoNotificacao.service';
     GestaoDocumentosService,
     PrismaService,
     DocumentoNotificacaoService,
+    RelatorioDocumentosService,
   ],
 })
 export class GestaoDocumentosModule {}

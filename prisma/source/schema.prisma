@@ -507,6 +507,9 @@ enum ModalidadeFerias {
 
 enum StatusPeriodoAquisitivoFerias {
   EM_AQUISICAO
+  AFASTADO
+  PERDIDO_AFASTAMENTO
+  SUBSTITUIDO
   DISPONIVEL
   PROGRAMADO
   EM_ANDAMENTO
@@ -967,6 +970,7 @@ model UsuarioChat {
   dataNascimento                  DateTime? @db.Date
   dataAdmissao                    DateTime? @db.Date
   dataDemissao                    DateTime? @db.Date
+  dataBaseFerias                  DateTime? @db.Date
   ativo                           Boolean                                   @default(true)
 
   createdAt                       DateTime                                  @default(now()) @db.Timestamp(6)
@@ -979,6 +983,7 @@ model UsuarioChat {
   gestorEmail                     String?
 
   periodosAquisitivosFerias       PeriodoAquisitivoFerias[]
+  afastamentosFerias             AfastamentoFerias[]
   conversasCriadas                Conversa[]                                @relation("CriadorConversa")
   participacoes                   ParticipanteConversa[]
   mensagens                       Mensagem[]
@@ -2264,6 +2269,14 @@ model PeriodoAquisitivoFerias {
   alerta90EnviadoEm     DateTime?
   alerta60EnviadoEm     DateTime?
 
+  periodoAnteriorId     String? @unique @db.Uuid
+  afastamentoReinicioId String? @unique @db.Uuid
+  diasAfastamentoPerda  Int?
+  perdidoEm            DateTime?
+  periodoAnterior      PeriodoAquisitivoFerias? @relation("ReinicioPeriodoAquisitivo", fields: [periodoAnteriorId], references: [id], onDelete: Restrict)
+  periodoReiniciado    PeriodoAquisitivoFerias? @relation("ReinicioPeriodoAquisitivo")
+  afastamentoReinicio  AfastamentoFerias? @relation(fields: [afastamentoReinicioId], references: [id], onDelete: Restrict)
+
   createdAt             DateTime                       @default(now())
   updatedAt             DateTime                       @updatedAt @default(now()) @db.Timestamp(6)
 
@@ -2271,7 +2284,7 @@ model PeriodoAquisitivoFerias {
 
   solicitacoes          SolicitacaoFerias[]
 
-  @@unique([usuarioId, anoVigencia])
+  @@unique([usuarioId, dataInicioAquisitivo])
 
   @@index([usuarioId])
   @@index([anoVigencia])
@@ -2304,6 +2317,16 @@ model SolicitacaoFerias {
   gestorNome              String?
   gestorEmail             String?
 
+  // Cadastro excepcional do DP: aprovação sequencial gestor e superior.
+  criadoManualmenteDP     Boolean                  @default(false)
+  gerenteUsuario          String?
+  gerenteNome             String?
+  gerenteEmail            String?
+
+  replanejamentoDP        Boolean                  @default(false)
+  abonoPendente           Boolean                  @default(false)
+  abonoAprovadoEm         DateTime?
+
   // Pessoa que efetivamente aprovou
   aprovadoPorUsuario      String?
   aprovadoPorNome         String?
@@ -2325,6 +2348,7 @@ model SolicitacaoFerias {
   @@index([periodoAquisitivoId])
   @@index([status])
   @@index([createdAt])
+  @@index([gerenteUsuario, criadoManualmenteDP, status])
 
   @@schema("public")
 }
@@ -2344,6 +2368,11 @@ model ParcelaFerias {
   dataRetorno      DateTime             @db.Date
 
   status           StatusParcelaFerias  @default(AGUARDANDO_APROVACAO)
+
+  aprovacaoGestorUsuario String?
+  aprovacaoGestorNome    String?
+  aprovacaoGestorEmail   String?
+  aprovacaoGestorEm      DateTime?
 
   aprovadoPorUsuario String?
   aprovadoPorNome    String?
@@ -2582,5 +2611,25 @@ model FeriadoNotificacaoEnvio {
   @@unique([feriadoId, dataFeriado, gestorId])
   @@index([createdAt])
 
+  @@schema("public")
+}
+
+// ----- public/94-afastamentoFerias.model.prisma -----
+model AfastamentoFerias {
+  id             String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId      String @db.Uuid
+  dataInicio     DateTime @db.Date
+  // Primeiro dia de retorno ao trabalho; não integra a contagem de afastamento.
+  dataRetorno    DateTime? @db.Date
+  criadoPor      String
+  atualizadoPor  String
+  origem         String @default("MANUAL")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt @default(now()) @db.Timestamp(6)
+  usuario        UsuarioChat @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  periodoReiniciado PeriodoAquisitivoFerias?
+
+  @@unique([usuarioId, dataInicio])
+  @@index([usuarioId, dataRetorno])
   @@schema("public")
 }

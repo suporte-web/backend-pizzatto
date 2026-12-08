@@ -20,6 +20,7 @@ import { SolicitacaoFeriasService } from './solicitacaoFerias.service';
 import { StatusFeriasService } from './statusFerias.service';
 import { AlertasFeriasService } from './alertasFerias.service';
 import { FeriasEmailService } from './feriasEmail.service';
+import { ReplanejamentoFeriasService } from './replanejamentoFerias.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 @ApiTags('Férias')
@@ -36,6 +37,7 @@ export class FeriasController {
     private readonly alertasFeriasService: AlertasFeriasService,
 
     private readonly emailService: FeriasEmailService,
+    private readonly replanejamentoService: ReplanejamentoFeriasService,
   ) {}
 
   @Post('gerar-periodos-aquisitivos')
@@ -64,6 +66,73 @@ export class FeriasController {
   })
   async findByFilter(@Body() body: any, @User() user: any) {
     return this.solicitacaoService.findByFilter(body, user);
+  }
+
+  @Post('solicitacao/manual-dp/periodos')
+  @ApiOperation({
+    summary: 'Pesquisa períodos disponíveis para cadastro manual pelo DP',
+  })
+  async periodosCadastroDP(@Body() body: any, @User() user: any) {
+    return this.solicitacaoService.periodosCadastroDP(body, user);
+  }
+
+  @Post('solicitacao/equipe/periodos')
+  @ApiOperation({
+    summary: 'Pesquisa períodos disponíveis da equipe do gestor autenticado',
+  })
+  async periodosCadastroEquipe(@Body() body: any, @User() user: any) {
+    return this.solicitacaoService.periodosCadastroEquipe(body, user);
+  }
+
+  @Post('solicitacao/equipe/create')
+  @ApiOperation({
+    summary: 'Gestor solicita férias para colaborador da própria equipe',
+  })
+  async createEquipe(
+    @Body() body: any,
+    @ClientIp() ip: string,
+    @User() user: any,
+  ) {
+    return this.solicitacaoService.createEquipe(body, ip, user);
+  }
+
+  @Post('solicitacao/manual-dp/create')
+  @ApiOperation({
+    summary: 'DP cadastra 20 dias de férias + 10 vendidos, com dupla aprovação',
+  })
+  async createManualDP(
+    @Body() body: any,
+    @ClientIp() ip: string,
+    @User() user: any,
+  ) {
+    return this.solicitacaoService.createManualDP(body, ip, user);
+  }
+
+  @Post('solicitacao/replanejamento/previa')
+  async previaReplanejamento(@Body() body: any, @User() user: any) {
+    return this.replanejamentoService.previa(body?.solicitacaoId, user);
+  }
+
+  @Post('solicitacao/replanejamento/alterar')
+  async alterarReplanejamento(
+    @Body() body: any,
+    @ClientIp() ip: string,
+    @User() user: any,
+  ) {
+    return this.replanejamentoService.alterar(body, ip, user);
+  }
+
+  @Post('solicitacao/replanejamento/aprovar-abono')
+  async aprovarAbonoReplanejado(
+    @Body() body: any,
+    @ClientIp() ip: string,
+    @User() user: any,
+  ) {
+    return this.replanejamentoService.aprovarAbono(
+      body?.solicitacaoId,
+      ip,
+      user,
+    );
   }
 
   @Post('solicitacao/aprovar')
@@ -243,5 +312,20 @@ export class FeriasController {
   })
   async findByFilterEquipe(@Body() body: any, @User() user: any) {
     return this.periodoService.findByFilterEquipe(body, user);
+  }
+  @Get('equipe/filtros')
+  @ApiOperation({
+    summary: 'Opções de filtros da equipe do gestor autenticado',
+  })
+  async opcoesFiltrosEquipe(@User() user: any) {
+    return this.periodoService.opcoesFiltrosEquipe(user);
+  }
+  @Post('equipe/relatorio')
+  @ApiOperation({
+    summary:
+      'Relatório completo dos períodos aquisitivos da equipe do gestor autenticado',
+  })
+  async relatorioEquipe(@Body() body: any, @User() user: any) {
+    return this.periodoService.relatorioEquipe(body, user);
   }
 }

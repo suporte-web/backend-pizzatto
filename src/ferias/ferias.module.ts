@@ -4,6 +4,10 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { KmmDatabaseModule } from '@/database/kmm/kmm-database.module';
 import { FeriasController } from './ferias.controller';
 import { PeriodoAquisitivoFeriasService } from './periodoAquisitivoFerias.service';
+import { PeriodosAdministracaoService } from './periodosAdministracao.service';
+import { AfastamentoFeriasService } from './afastamentoFerias.service';
+import { ReplanejamentoFeriasService } from './replanejamentoFerias.service';
+import { PeriodosAdministracaoController } from './periodosAdministracao.controller';
 import { FeriasRegrasService } from './feriasRegras.service';
 import { SolicitacaoFeriasService } from './solicitacaoFerias.service';
 import { HttpModule } from '@nestjs/axios';
@@ -20,9 +24,12 @@ import { AniversariantesKmmModule } from '@/aniversariantesKmm/aniversariantesKm
     KmmDatabaseModule,
     AniversariantesKmmModule,
   ],
-  controllers: [FeriasController],
+  controllers: [FeriasController, PeriodosAdministracaoController],
   providers: [
     PeriodoAquisitivoFeriasService,
+    PeriodosAdministracaoService,
+    AfastamentoFeriasService,
+    ReplanejamentoFeriasService,
     FeriasRegrasService,
     SolicitacaoFeriasService,
     StatusFeriasService,

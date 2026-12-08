@@ -21,7 +21,15 @@ describe('Visibilidade e cancelamento das solicitações de férias', () => {
         update: jest.fn(),
       },
       parcelaFerias: { updateMany: jest.fn() },
-      periodoAquisitivoFerias: { update: jest.fn() },
+      periodoAquisitivoFerias: {
+        update: jest.fn(),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findUnique: jest.fn().mockResolvedValue({
+          status: 'PROGRAMADO',
+          dataFimAquisitivo: new Date('2025-01-01'),
+          dataLimiteConcessivo: new Date('2099-12-31'),
+        }),
+      },
       historicoSolicitacaoFerias: { create: jest.fn() },
     };
     prisma.$transaction = jest.fn((work) =>
@@ -66,11 +74,28 @@ describe('Visibilidade e cancelamento das solicitações de férias', () => {
   it('mantém somente pendências na fila para aprovar', async () => {
     await service.findByFilter({ tipoVisualizacao: 'PARA_APROVAR' }, gestor);
     const { where } = prisma.solicitacaoFerias.findMany.mock.calls[0][0];
+    expect(where.AND[0].OR).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          gestorUsuario: { equals: gestor.sam, mode: 'insensitive' },
+          criadoManualmenteDP: false,
+        }),
+        expect.objectContaining({
+          gerenteUsuario: { equals: gestor.sam, mode: 'insensitive' },
+          criadoManualmenteDP: true,
+          ParcelaFerias: {
+            some: {
+              status: 'APROVADO_PARCIALMENTE',
+              aprovacaoGestorEm: { not: null },
+            },
+          },
+        }),
+      ]),
+    );
     expect(where.AND).toContainEqual({
-      gestorUsuario: { equals: gestor.sam, mode: 'insensitive' },
-    });
-    expect(where.AND).toContainEqual({
-      status: { in: ['AGUARDANDO_APROVACAO', 'APROVADO_PARCIALMENTE'] },
+      status: {
+        in: ['AGUARDANDO_APROVACAO', 'APROVADO_PARCIALMENTE', 'EM_ANDAMENTO'],
+      },
     });
   });
 
@@ -99,6 +124,22 @@ describe('Visibilidade e cancelamento das solicitações de férias', () => {
     periodoAquisitivoId: 'periodo',
     ParcelaFerias: [{ id: 'parcela', status: 'APROVADO' }],
   };
+  it.each(['PROGRAMADO', 'AFASTADO', 'PERDIDO_AFASTAMENTO'])(
+    'cancelamento de programação antecipada preserva a aquisição e os status protegidos: %s',
+    async (status) => {
+      prisma.solicitacaoFerias.findUnique.mockResolvedValue(aprovada);
+      prisma.periodoAquisitivoFerias.findUnique.mockResolvedValue({
+        status,
+        dataFimAquisitivo: new Date('2099-12-31'),
+        dataLimiteConcessivo: new Date('2100-12-31'),
+      });
+      await service.cancelarSolicitacao(body, 'ip', dp);
+      expect(prisma.periodoAquisitivoFerias.updateMany).toHaveBeenCalledWith({
+        where: { id: 'periodo', status },
+        data: { status: status === 'PROGRAMADO' ? 'EM_AQUISICAO' : status },
+      });
+    },
+  );
 
   it('permite ao DP cancelar férias aprovadas, libera o período e registra o motivo no histórico', async () => {
     prisma.solicitacaoFerias.findUnique.mockResolvedValue(aprovada);
@@ -115,8 +156,8 @@ describe('Visibilidade e cancelamento das solicitações de férias', () => {
       where: { solicitacaoId: body.solicitacaoId },
       data: { status: 'CANCELADO' },
     });
-    expect(prisma.periodoAquisitivoFerias.update).toHaveBeenCalledWith({
-      where: { id: 'periodo' },
+    expect(prisma.periodoAquisitivoFerias.updateMany).toHaveBeenCalledWith({
+      where: { id: 'periodo', status: 'PROGRAMADO' },
       data: { status: 'DISPONIVEL' },
     });
     expect(prisma.historicoSolicitacaoFerias.create).toHaveBeenCalledWith(

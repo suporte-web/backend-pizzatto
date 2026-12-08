@@ -24,6 +24,10 @@ interface Destinatario {
   filial: string;
 }
 
+// Identidade técnica estável do GRH no histórico de destinatários (sem vínculo AD).
+// A tabela não possui FK de gestorId para Gestores; preserva a chave por ocorrência.
+const GRH_DESTINATARIO_ID = 'd8b9a9b7-39d3-4eb1-bf3b-e47b3f66409e';
+
 @Injectable()
 export class FeriadosNotificacoesService {
   private readonly logger = new Logger(FeriadosNotificacoesService.name);
@@ -95,18 +99,28 @@ export class FeriadosNotificacoesService {
 
   private async enviarAviso(feriado: FeriadoNotificavel, data: Date) {
     const destinatarios = await this.buscarDestinatarios(feriado);
+    const emailGrh = process.env.FERIADOS_EMAIL_GRH?.trim().toLowerCase();
+    if (emailGrh && !emailValido(emailGrh)) {
+      throw new ServiceUnavailableException(
+        'Configure FERIADOS_EMAIL_GRH com um endereço completo válido.',
+      );
+    }
+    if (emailGrh && !destinatarios.some((d) => d.email === emailGrh)) {
+      destinatarios.push({
+        id: GRH_DESTINATARIO_ID,
+        nome: 'GRH',
+        email: emailGrh,
+        filial: '',
+      });
+    }
     if (!destinatarios.length) {
       this.logger.log(
-        `Feriado ${feriado.id}: nenhum gestor habilitado nas filiais selecionadas.`,
+        `Feriado ${feriado.id}: nenhum gestor habilitado nas filiais selecionadas e nenhum e-mail do GRH configurado.`,
       );
       return;
     }
     this.email.validarConfiguracao();
-    const mensagem = montarMensagem(
-      feriado,
-      data,
-      process.env.FERIADOS_EMAIL_GRH?.trim(),
-    );
+    const mensagem = montarMensagem(feriado, data, emailGrh);
     const registros = await this.prisma.$transaction(
       async (tx) => {
         // Serializa a reserva da ocorrência para duas instâncias não dividirem o grupo.
@@ -184,7 +198,7 @@ export class FeriadosNotificacoesService {
 
     let resultado: Awaited<ReturnType<EmailService['enviarEmCopiaOculta']>>;
     try {
-      // Uma única mensagem SMTP, com todos os gestores pendentes em CCO.
+      // Uma única mensagem SMTP, com gestores e GRH pendentes em CCO.
       resultado = await this.email.enviarEmCopiaOculta(
         registros.map((r) => r.email),
         mensagem,

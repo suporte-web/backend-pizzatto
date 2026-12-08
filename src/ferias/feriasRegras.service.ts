@@ -1,5 +1,6 @@
 import { PrismaService } from '@/prisma/prisma.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client';
 
 @Injectable()
 export class FeriasRegrasService {
@@ -33,6 +34,7 @@ export class FeriasRegrasService {
   async validarPeriodoDisponivel(
     periodoId: string,
     usuarioId: string,
+    permitirEmAquisicao = false,
   ) {
     const periodo =
       await this.prisma.periodoAquisitivoFerias.findFirst({
@@ -48,13 +50,37 @@ export class FeriasRegrasService {
       );
     }
 
-    if (periodo.status !== 'DISPONIVEL') {
+    if (periodo.status !== 'DISPONIVEL' && !(permitirEmAquisicao && periodo.status === 'EM_AQUISICAO')) {
       throw new BadRequestException(
         'Este período aquisitivo não está disponível para solicitação.',
       );
     }
 
+    await this.validarColaboradorNaoAfastado(usuarioId);
+
     return periodo;
+  }
+
+  async validarColaboradorNaoAfastado(usuarioId: string, tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+    if (tx) {
+      await tx.$queryRaw`SELECT "id" FROM "public"."UsuarioChat" WHERE "id" = ${usuarioId}::uuid FOR UPDATE`;
+    }
+    const afastado = await db.usuarioChat.findFirst({
+      where: {
+        id: usuarioId,
+        OR: [
+          { afastamentosFerias: { some: { dataRetorno: null } } },
+          { PeriodoAquisitivoFerias: { some: { status: 'AFASTADO' } } },
+        ],
+      },
+      select: { id: true },
+    });
+    if (afastado)
+      throw new BadRequestException(
+        'O colaborador está afastado. Registre o retorno antes de solicitar férias.',
+      );
+
   }
 
   validarAntecedenciaMinima(
@@ -66,7 +92,7 @@ export class FeriasRegrasService {
     const dataMinima =
       this.adicionarDias(
         hoje,
-        30,
+        45,
       );
 
     const inicio =
@@ -74,7 +100,7 @@ export class FeriasRegrasService {
 
     if (inicio < dataMinima) {
       throw new BadRequestException(
-        'As férias devem ser solicitadas com no mínimo 30 dias de antecedência.',
+        'As férias devem ser solicitadas com no mínimo 45 dias corridos de antecedência.',
       );
     }
   }

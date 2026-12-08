@@ -18,6 +18,7 @@ import { GestaoDocumentosService } from './gestaoDocumentos.service';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '@/auth/auth.guard';
 import { User } from '@/decorator/user.decorator';
+import { RelatorioDocumentosService } from './relatorioDocumentos.service';
 
 @ApiTags('Gestão de Documentos')
 @Controller('gestao-documentos')
@@ -25,7 +26,17 @@ import { User } from '@/decorator/user.decorator';
 export class GestaoDocumentosController {
   constructor(
     private readonly gestaoDocumentosService: GestaoDocumentosService,
+    private readonly relatorioDocumentosService: RelatorioDocumentosService,
   ) {}
+
+  @Get('documento/relatorio-cadastros')
+  @ApiOperation({
+    summary:
+      'Relatório completo dos cadastros, versões e acessos de documentos',
+  })
+  async relatorioCadastros(@User() user: any) {
+    return this.relatorioDocumentosService.cadastros(user);
+  }
 
   @Post('documento/create')
   @UseInterceptors(
@@ -90,10 +101,7 @@ export class GestaoDocumentosController {
     summary: 'Encontra todos os Documentos filtrando',
   })
   async findByFilterSetores(@Body() body: any, @User() user: any) {
-    return await this.gestaoDocumentosService.findByFilterSetores(
-      body,
-      user,
-    );
+    return await this.gestaoDocumentosService.findByFilterSetores(body, user);
   }
 
   @Get('documento/find-by-setor/:setor')

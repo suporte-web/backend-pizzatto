@@ -105,6 +105,74 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
     jest.restoreAllMocks();
   });
 
+  it('normaliza o endereço do GRH e o inclui no mesmo envio em CCO', async () => {
+    process.env.FERIADOS_EMAIL_GRH = ' GRH@EXAMPLE.COM ';
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta.mock.calls[0][0]).toEqual([
+      gestor.email,
+      'grh@example.com',
+    ]);
+    expect(registros).toHaveLength(2);
+    expect(registros[1]).toMatchObject({
+      destinatario: 'grh@example.com',
+      status: 'ENVIADO',
+    });
+  });
+  it('não duplica o GRH quando o endereço já é de um gestor elegível', async () => {
+    process.env.FERIADOS_EMAIL_GRH = ' GESTOR@EXAMPLE.COM ';
+    await service.verificarFeriadosParaNotificar(agora);
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(1);
+    expect(email.enviarEmCopiaOculta.mock.calls[0][0]).toEqual([gestor.email]);
+    expect(registros).toHaveLength(1);
+  });
+  it('inclui o GRH também para feriados fora de Costeira', async () => {
+    prisma.feriado.findMany.mockResolvedValue([
+      {
+        id: feriadoId,
+        nome: 'Dia de Finados',
+        dataFeriado: new Date('2026-11-02T00:00:00Z'),
+        tipoFeriado: 'NACIONAL',
+        recorrente: true,
+        filiais: ['Matriz'],
+      },
+    ]);
+    prisma.gestores.findMany.mockResolvedValue([
+      { ...gestor, filial: 'Matriz' },
+    ]);
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta.mock.calls[0][0]).toEqual([
+      gestor.email,
+      'grh@example.com',
+    ]);
+  });
+  it('repete somente o GRH quando o SMTP rejeita seu endereço', async () => {
+    email.enviarEmCopiaOculta.mockResolvedValueOnce({
+      aceitos: [gestor.email],
+      rejeitados: ['grh@example.com'],
+    });
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(registros.map((r) => r.status)).toEqual(['ENVIADO', 'RETENTAR']);
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta.mock.calls[1][0]).toEqual([
+      'grh@example.com',
+    ]);
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(2);
+    expect(registros.map((r) => r.status)).toEqual(['ENVIADO', 'ENVIADO']);
+  });
+  it('não reenvia ao GRH já aceito mesmo se sua configuração mudar', async () => {
+    await service.verificarFeriadosParaNotificar(agora);
+    process.env.FERIADOS_EMAIL_GRH = 'novo-grh@example.com';
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(1);
+  });
+  it('bloqueia um endereço de GRH inválido antes de reservar destinatários', async () => {
+    process.env.FERIADOS_EMAIL_GRH = 'email-invalido';
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta).not.toHaveBeenCalled();
+    expect(prisma.feriadoNotificacaoEnvio.create).not.toHaveBeenCalled();
+  });
   it('consulta os destinatários pelo Prisma sem URL ou token do AD e envia em CCO', async () => {
     delete process.env.AUTH_API_URL;
     delete process.env.JWT_SECRET;
@@ -120,7 +188,7 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
       orderBy: { nome: 'asc' },
     });
     expect(email.enviarEmCopiaOculta).toHaveBeenCalledWith(
-      [gestor.email],
+      [gestor.email, 'grh@example.com'],
       expect.objectContaining({
         assunto: expect.stringContaining('02/11/2026'),
       }),
@@ -156,14 +224,18 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
     await service.verificarFeriadosParaNotificar(agora);
     expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(1);
   });
-  it('não presume destinatários se o banco falhar ou não retornar gestores', async () => {
+  it('não presume destinatários se o banco falhar e envia ao GRH quando não há gestores', async () => {
     prisma.gestores.findMany
       .mockRejectedValueOnce(new Error('AD indisponível'))
       .mockResolvedValueOnce([]);
     await service.verificarFeriadosParaNotificar(agora);
-    await service.verificarFeriadosParaNotificar(agora);
     expect(email.enviarEmCopiaOculta).not.toHaveBeenCalled();
     expect(prisma.feriadoNotificacaoEnvio.create).not.toHaveBeenCalled();
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta.mock.calls[0][0]).toEqual([
+      'grh@example.com',
+    ]);
+    expect(registros).toHaveLength(1);
   });
   it('revalida as filiais, ignora endereços inválidos e deduplica a resposta', async () => {
     prisma.gestores.findMany.mockResolvedValue([
@@ -177,7 +249,10 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
     ]);
     await service.verificarFeriadosParaNotificar(agora);
     expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(1);
-    expect(email.enviarEmCopiaOculta.mock.calls[0][0]).toEqual([gestor.email]);
+    expect(email.enviarEmCopiaOculta.mock.calls[0][0]).toEqual([
+      gestor.email,
+      'grh@example.com',
+    ]);
   });
   it.each(['P2021', 'P2022', 'P1001', 'P1002', 'P2024'])(
     'registra o diagnóstico %s sem expor o erro bruto e não reserva envios',
@@ -248,12 +323,12 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
     await service.verificarFeriadosParaNotificar(agora);
     expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(1);
     expect(email.enviarEmCopiaOculta).toHaveBeenCalledWith(
-      [gestor.email, outro.email],
+      [gestor.email, outro.email, 'grh@example.com'],
       expect.any(Object),
     );
     expect(prisma.feriadoNotificacaoEnvio.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: { in: ['envio-1', 'envio-2'] } },
+        where: { id: { in: ['envio-1', 'envio-2', 'envio-3'] } },
         data: expect.objectContaining({ status: 'ENVIADO' }),
       }),
     );
@@ -266,13 +341,13 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
     };
     prisma.gestores.findMany.mockResolvedValue([gestor, outro]);
     email.enviarEmCopiaOculta.mockResolvedValueOnce({
-      aceitos: [gestor.email],
+      aceitos: [gestor.email, 'grh@example.com'],
       rejeitados: [outro.email],
     });
     await service.verificarFeriadosParaNotificar(agora);
     expect(prisma.feriadoNotificacaoEnvio.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: { in: ['envio-1'] } },
+        where: { id: { in: ['envio-1', 'envio-3'] } },
         data: expect.objectContaining({ status: 'ENVIADO' }),
       }),
     );
@@ -285,7 +360,11 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
     await service.verificarFeriadosParaNotificar(agora);
     expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(2);
     expect(email.enviarEmCopiaOculta.mock.calls[1][0]).toEqual([outro.email]);
-    expect(registros.map((r) => r.status)).toEqual(['ENVIADO', 'ENVIADO']);
+    expect(registros.map((r) => r.status)).toEqual([
+      'ENVIADO',
+      'ENVIADO',
+      'ENVIADO',
+    ]);
   });
   it('não envia um grupo incompleto se a reserva transacional falhar', async () => {
     const outro = {
@@ -355,7 +434,7 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
       new Date('2026-10-30T11:00:00Z'),
     );
     expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(2);
-    expect(prisma.feriadoNotificacaoEnvio.create).toHaveBeenCalledTimes(1);
+    expect(prisma.feriadoNotificacaoEnvio.create).toHaveBeenCalledTimes(2);
     expect(registros[0].status).toBe('ENVIADO');
   });
   it.each(['PROCESSANDO', 'INCERTO', 'FALHA', 'ENVIADO'])(
@@ -371,7 +450,11 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
         enviadoEm: null,
       });
       await service.verificarFeriadosParaNotificar(agora);
-      expect(email.enviarEmCopiaOculta).not.toHaveBeenCalled();
+      expect(email.enviarEmCopiaOculta.mock.calls[0][0]).toEqual([
+        'grh@example.com',
+      ]);
+      await service.verificarFeriadosParaNotificar(agora);
+      expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(1);
     },
   );
   it('não repete registro com aceite SMTP anterior, mesmo que esteja marcado RETENTAR', async () => {
@@ -385,7 +468,11 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
       enviadoEm: new Date(),
     });
     await service.verificarFeriadosParaNotificar(agora);
-    expect(email.enviarEmCopiaOculta).not.toHaveBeenCalled();
+    expect(email.enviarEmCopiaOculta.mock.calls[0][0]).toEqual([
+      'grh@example.com',
+    ]);
+    await service.verificarFeriadosParaNotificar(agora);
+    expect(email.enviarEmCopiaOculta).toHaveBeenCalledTimes(1);
   });
   it('bloqueia nova tentativa quando o SMTP não informa aceite nem rejeição', async () => {
     email.enviarEmCopiaOculta.mockResolvedValueOnce({
@@ -425,6 +512,7 @@ describe('Disparo automático de feriados (sem e-mails reais)', () => {
     );
     expect(email.enviarEmCopiaOculta.mock.calls[1][0]).toEqual([
       'corrigido@example.com',
+      'grh@example.com',
     ]);
     expect(registros[0].destinatario).toBe('corrigido@example.com');
     expect(registros[0].status).toBe('ENVIADO');
