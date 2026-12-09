@@ -2422,6 +2422,8 @@ model HistoricoSolicitacaoFerias {
 
   solicitacao           SolicitacaoFerias            @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
 
+  notificacoesEmail      FeriasNotificacaoEmail[]
+
   @@index([solicitacaoId])
   @@index([tipoEvento])
   @@index([createdAt])
@@ -2631,5 +2633,29 @@ model AfastamentoFerias {
 
   @@unique([usuarioId, dataInicio])
   @@index([usuarioId, dataRetorno])
+  @@schema("public")
+}
+
+// ----- public/95-feriasNotificacaoEmail.model.prisma -----
+// Fila persistente. ENVIANDO/INCERTO nunca são reenviados sem conferência.
+model FeriasNotificacaoEmail {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chave            String   @unique
+  tipo             String
+  status           String   @default("PENDENTE")
+  historicoId      String?  @db.Uuid
+  destinatario     String?
+  mensagem         Json?
+  tentativas       Int      @default(0)
+  tentarApos       DateTime @default(now())
+  enviadoEm        DateTime?
+  erro             String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt @default(now()) @db.Timestamp(6)
+
+  historico HistoricoSolicitacaoFerias? @relation(fields: [historicoId], references: [id], onDelete: Restrict)
+
+  @@index([status, tentarApos])
+  @@index([historicoId])
   @@schema("public")
 }

@@ -29,6 +29,10 @@ export class PeriodosAdministracaoController {
   ) {
     return this.afastamentos.registrar(id, body, user, ip);
   }
+  @Post('relatorio')
+  relatorio(@User() user: any) {
+    return this.service.relatorio(user);
+  }
   @Post('listar')
   listar(@Body() body: any, @User() user: any) {
     return this.service.listar(body, user);

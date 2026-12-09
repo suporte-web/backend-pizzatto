@@ -77,6 +77,63 @@ export class PeriodosAdministracaoService {
     }
   }
 
+  async relatorio(user: any) {
+    this.autorizar(user);
+    const data = await this.prisma.$transaction(
+      async (tx) => {
+        const total = await tx.periodoAquisitivoFerias.count();
+        if (total > 100000)
+          throw new BadRequestException(
+            'O relatório excede 100.000 períodos e não pode ser exportado integralmente.',
+          );
+        return tx.periodoAquisitivoFerias.findMany({
+          orderBy: [
+            { UsuarioChat: { nome: 'asc' } },
+            { anoVigencia: 'asc' },
+            { id: 'asc' },
+          ],
+          select: {
+            id: true,
+            usuarioId: true,
+            anoVigencia: true,
+            dataInicioAquisitivo: true,
+            dataFimAquisitivo: true,
+            dataLimiteConcessivo: true,
+            quantidadeDiasDireito: true,
+            diasUtilizados: true,
+            diasVendidos: true,
+            status: true,
+            UsuarioChat: {
+              select: {
+                nome: true,
+                usuario: true,
+                empresa: true,
+                cargo: true,
+                dataAdmissao: true,
+                email: true,
+                departamento: true,
+                gestorNome: true,
+                ativo: true,
+              },
+            },
+          },
+        });
+      },
+      { isolationLevel: 'RepeatableRead', timeout: 30000 },
+    );
+    return {
+      data,
+      emitidoEm: new Date().toISOString(),
+      gestor: {
+        usuario: String(user?.sam || ''),
+        nome: String(user?.name || user?.sam || ''),
+      },
+      pesquisa: '',
+      totalPeriodos: data.length,
+      totalColaboradores: new Set(data.map((p) => p.usuarioId)).size,
+    };
+  }
+
   async listar(body: any, user: any) {
     this.autorizar(user);
     const page = Number(body?.page ?? 1),

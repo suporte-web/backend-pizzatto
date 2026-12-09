@@ -1,5 +1,5 @@
 // AUTO-GERADO a partir da fonte canônica do backend AD.
-// SHA256 da fonte: 6f258263fc8156021d74bf55d5784bec522d1916d557a9c0cb3140c57e382029
+// SHA256 da fonte: 66e2d4aaffdf2980f55366732265732c57ab90ae24650ce662264d3e94e2d1e1
 // Aliases preservam a API histórica deste backend; não definem estruturas de banco.
 
 generator client {
@@ -2338,6 +2338,8 @@ model HistoricoSolicitacaoFerias {
 
   SolicitacaoFerias           SolicitacaoFerias            @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
 
+  notificacoesEmail      FeriasNotificacaoEmail[]
+
   @@index([solicitacaoId])
   @@index([tipoEvento])
   @@index([createdAt])
@@ -2540,5 +2542,27 @@ model AfastamentoFerias {
 
   @@unique([usuarioId, dataInicio])
   @@index([usuarioId, dataRetorno])
+  @@schema("public")
+}
+
+model FeriasNotificacaoEmail {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chave            String   @unique
+  tipo             String
+  status           String   @default("PENDENTE")
+  historicoId      String?  @db.Uuid
+  destinatario     String?
+  mensagem         Json?
+  tentativas       Int      @default(0)
+  tentarApos       DateTime @default(now())
+  enviadoEm        DateTime?
+  erro             String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt @default(now()) @db.Timestamp(6)
+
+  historico HistoricoSolicitacaoFerias? @relation(fields: [historicoId], references: [id], onDelete: Restrict)
+
+  @@index([status, tentarApos])
+  @@index([historicoId])
   @@schema("public")
 }

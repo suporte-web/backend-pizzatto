@@ -16,9 +16,12 @@ import { AlertasFeriasService } from './alertasFerias.service';
 import { FeriasEmailService } from './feriasEmail.service';
 import { FeriasSchedulerService } from './feriasScheduler.service';
 import { AniversariantesKmmModule } from '@/aniversariantesKmm/aniversariantesKmm.module';
+import { EmailModule } from '../email/email.module';
+import { FeriasNotificacoesService } from './feriasNotificacoes.service';
 
 @Module({
   imports: [
+    EmailModule,
     AuthModule,
     HttpModule,
     KmmDatabaseModule,
@@ -26,6 +29,7 @@ import { AniversariantesKmmModule } from '@/aniversariantesKmm/aniversariantesKm
   ],
   controllers: [FeriasController, PeriodosAdministracaoController],
   providers: [
+    FeriasNotificacoesService,
     PeriodoAquisitivoFeriasService,
     PeriodosAdministracaoService,
     AfastamentoFeriasService,
