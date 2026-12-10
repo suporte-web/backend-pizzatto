@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { PdiTransacaoService } from './pdi-transacao.service';
+import { opcoesPlanoAcao, referenciaCultural } from './pdi-plano-acao';
 import {
   dataPdi,
   escolha,
@@ -24,6 +25,65 @@ export class PdiOperacoesService {
     private readonly prisma: PrismaService,
     private readonly transacao: PdiTransacaoService,
   ) {}
+
+  opcoesPlanoAcao(user: any) {
+    identidadePdi(user);
+    return opcoesPlanoAcao;
+  }
+
+  async previsaoFinalizacao(id: string, body: any, user: any) {
+    return this.transacao.executar(
+      id,
+      user,
+      async (tx, plano, actor, gestor) => {
+        this.transacao.exigirEtapa(plano, actor, gestor, [4], 'GESTOR');
+        const previsao = dataPdi(
+          body?.dataPrevistaFinalizacao,
+          'Data prevista de finalização do PDI',
+        );
+        if (
+          previsao.toISOString().slice(0, 10) <
+          plano.createdAt.toISOString().slice(0, 10)
+        )
+          throw new BadRequestException(
+            'A previsão não pode ser anterior à abertura do PDI.',
+          );
+        if (
+          await tx.pdiAcao.count({
+            where: {
+              pdiId: id,
+              status: { not: 'CANCELADA' },
+              prazo: { gt: previsao },
+            },
+          })
+        )
+          throw new BadRequestException(
+            'Existem ações com prazo posterior à previsão de finalização. Ajuste as ações ou a previsão.',
+          );
+        await tx.pdiPlano.update({
+          where: { id },
+          data: {
+            dataPrevistaFinalizacao: previsao,
+            previsaoDefinidaPorUsuario: actor.sam,
+            previsaoDefinidaEm: new Date(),
+          },
+        });
+        await this.transacao.historico(
+          tx,
+          id,
+          actor,
+          'PREVISAO_FINALIZACAO_DEFINIDA',
+          'Gestor definiu a data prevista de finalização do PDI.',
+          { dataPrevistaFinalizacao: body.dataPrevistaFinalizacao },
+          {
+            dataPrevistaFinalizacao:
+              plano.dataPrevistaFinalizacao?.toISOString().slice(0, 10) ?? null,
+          },
+        );
+        return { message: 'Previsão de finalização salva.' };
+      },
+    );
+  }
 
   async equipe(query: any, user: any) {
     const actor = identidadePdi(user);
@@ -382,7 +442,6 @@ export class PdiOperacoesService {
             modalidade !== 'TECNICO_CARGO_ATUAL',
             200,
           ) || null;
-        const prazo = dataPdi(body?.prazoFinal, 'Prazo');
         if (!plano.colaborador.gestorUsuario)
           throw new ConflictException(
             'Colaborador sem gestor atual definido no AD.',
@@ -416,11 +475,6 @@ export class PdiOperacoesService {
           data: {
             modalidade,
             cargoPretendido,
-            prazoFinal: prazo,
-            prazoDefinidoPorUsuario: actor.sam,
-            prazoDefinidoEm: new Date(),
-            motivoAlteracaoPrazo:
-              texto(body?.motivo, 'Motivo', !!plano.prazoFinal) || null,
           },
         });
         await tx.pdiEtapa.updateMany({
@@ -451,39 +505,6 @@ export class PdiOperacoesService {
         };
       },
     );
-  }
-
-  async prazo(id: string, body: any, user: any) {
-    return this.transacao.executar(id, user, async (tx, plano, actor) => {
-      if (!actor.td)
-        throw new ForbiddenException(
-          'Somente T&D pode definir ou alterar o prazo.',
-        );
-      const prazo = dataPdi(body?.prazoFinal, 'Prazo');
-      const motivo = texto(body?.motivo, 'Motivo da alteração');
-      if (
-        await tx.pdiAcao.count({
-          where: {
-            pdiId: id,
-            status: { not: 'CANCELADA' },
-            prazo: { gt: prazo },
-          },
-        })
-      )
-        throw new BadRequestException(
-          'Existem ações com prazo posterior. Ajuste o plano antes de antecipar o encerramento.',
-        );
-      await tx.pdiPlano.update({
-        where: { id },
-        data: {
-          prazoFinal: prazo,
-          prazoDefinidoPorUsuario: actor.sam,
-          prazoDefinidoEm: new Date(),
-          motivoAlteracaoPrazo: motivo,
-        },
-      });
-      return { message: 'Prazo atualizado e registrado no histórico.' };
-    });
   }
 
   async acao(id: string, acaoId: string | undefined, body: any, user: any) {
@@ -525,16 +546,39 @@ export class PdiOperacoesService {
         let dados: any = progresso;
         if (etapa.numero === 4) {
           const prazo = dataPdi(body?.prazo, 'Prazo da ação');
-          if (plano.prazoFinal && prazo > plano.prazoFinal)
+          const prazoInicial = dataPdi(
+            body?.prazoInicial,
+            'Prazo inicial da ação',
+          );
+          if (prazoInicial > prazo)
             throw new BadRequestException(
-              'A ação deve respeitar o prazo final do PDI.',
+              'O prazo inicial deve ser anterior ou igual ao prazo final da ação.',
+            );
+          if (
+            plano.dataPrevistaFinalizacao &&
+            prazo > plano.dataPrevistaFinalizacao
+          )
+            throw new BadRequestException(
+              'A ação deve respeitar a data prevista de finalização do PDI.',
             );
           dados = {
             ...progresso,
             titulo: texto(body?.titulo, 'Ação', true, 250),
             descricao: texto(body?.descricao, 'Descrição', false) || null,
-            competencia:
-              texto(body?.competencia, 'Competência', false, 250) || null,
+            competencia: referenciaCultural(body?.competencia, 'competencias'),
+            principio: referenciaCultural(body?.principio, 'principios'),
+            pontoMelhoria: texto(body?.pontoMelhoria, 'Ponto de melhoria'),
+            meta: texto(body?.meta, 'Meta / resultado a atingir'),
+            prazoInicial,
+            alavancaDesenvolvimento:
+              texto(
+                body?.alavancaDesenvolvimento,
+                'Alavanca de desenvolvimento',
+                false,
+              ) || null,
+            pontosAtencao:
+              texto(body?.pontosAtencao, 'Pontos de atenção', false) || null,
+            recursos: texto(body?.recursos, 'Recursos', false) || null,
             resultadoEsperado:
               texto(body?.resultadoEsperado, 'Resultado esperado', false) ||
               null,
@@ -558,9 +602,40 @@ export class PdiOperacoesService {
           actor,
           'ACAO_ATUALIZADA',
           acaoId ? 'Ação atualizada.' : 'Ação incluída no formulário.',
-          { acaoId: acao.id, titulo: acao.titulo, status: acao.status },
+          {
+            acaoId: acao.id,
+            titulo: acao.titulo,
+            status: acao.status,
+            competencia: acao.competencia,
+            principio: acao.principio,
+            pontoMelhoria: acao.pontoMelhoria,
+            meta: acao.meta,
+            prazoInicial: acao.prazoInicial?.toISOString() ?? null,
+            prazo: acao.prazo?.toISOString() ?? null,
+            descricao: acao.descricao,
+            resultadoEsperado: acao.resultadoEsperado,
+            responsavelNome: acao.responsavelNome,
+            alavancaDesenvolvimento: acao.alavancaDesenvolvimento,
+            pontosAtencao: acao.pontosAtencao,
+            recursos: acao.recursos,
+          },
           anterior
-            ? { titulo: anterior.titulo, status: anterior.status }
+            ? {
+                titulo: anterior.titulo,
+                status: anterior.status,
+                competencia: anterior.competencia,
+                principio: anterior.principio,
+                pontoMelhoria: anterior.pontoMelhoria,
+                meta: anterior.meta,
+                prazoInicial: anterior.prazoInicial?.toISOString() ?? null,
+                prazo: anterior.prazo?.toISOString() ?? null,
+                descricao: anterior.descricao,
+                resultadoEsperado: anterior.resultadoEsperado,
+                responsavelNome: anterior.responsavelNome,
+                alavancaDesenvolvimento: anterior.alavancaDesenvolvimento,
+                pontosAtencao: anterior.pontosAtencao,
+                recursos: anterior.recursos,
+              }
             : undefined,
         );
         return acao;
@@ -630,15 +705,29 @@ export class PdiOperacoesService {
           numero === 8 ? 'TD' : numero === 4 ? 'AMBOS' : 'GESTOR',
         );
         if (numero === 4) {
+          if (!plano.dataPrevistaFinalizacao)
+            throw new BadRequestException(
+              'O gestor deve preencher a data prevista de finalização do PDI antes de concluir o plano de ação.',
+            );
           const acoes = await tx.pdiAcao.findMany({
             where: { pdiId: id, status: { not: 'CANCELADA' } },
           });
           if (
             !acoes.length ||
-            acoes.some((a) => !a.prazo || !a.responsavelNome)
+            acoes.some(
+              (a) =>
+                !a.prazo ||
+                !a.prazoInicial ||
+                !a.responsavelNome ||
+                !a.meta ||
+                !a.pontoMelhoria ||
+                !opcoesPlanoAcao.competencias.includes(a.competencia || '') ||
+                !opcoesPlanoAcao.principios.includes(a.principio || '') ||
+                a.prazo > plano.dataPrevistaFinalizacao!,
+            )
           )
             throw new BadRequestException(
-              'Inclua ações com responsável e prazo antes de apresentar o plano.',
+              'Complete o ponto de melhoria, meta, competência, princípio, responsável e prazos de todas as ações antes de apresentar o plano.',
             );
           await this.transacao.avancar(tx, plano, numero, actor);
         } else if (numero === 5) {

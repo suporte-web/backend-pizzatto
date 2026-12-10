@@ -14,7 +14,7 @@ const linhaAndamento = {
   modalidade: true,
   status: true,
   objetivo: true,
-  prazoFinal: true,
+  dataPrevistaFinalizacao: true,
   createdAt: true,
   encerradoEm: true,
   anteriorId: true,

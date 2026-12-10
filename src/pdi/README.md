@@ -50,9 +50,10 @@ eixos individuais só são classificados após as quatro respostas.
    A primeira etapa aguarda aprovação do superior atual do gestor. Somente esse superior
    pode aprovar/reprovar, com justificativa obrigatória. Aprovar libera a etapa 2;
    reprovar encerra como `REPROVADO`, preservando histórico e permitindo novo ciclo.
-2. T&D valida finalidade/cargo, define prazo e seleciona versões publicadas dos instrumentos.
+2. T&D valida finalidade/cargo e seleciona versões publicadas dos instrumentos, sem definir prazo.
 3. Gestor registra avaliações iniciais, com rascunho e conclusão validada.
-4. Gestor/T&D montam o formulário de ações com responsável e prazo.
+4. Gestor/T&D montam o formulário de ações com responsável e prazo. Somente o gestor atual
+   preenche a Data Prevista de Finalização do PDI, referência de prazo para o processo e suas ações.
 5. Gestor registra a apresentação e os compromissos conversados com o colaborador.
 6. Gestor registra conversas/feedbacks e atualiza a situação das ações.
 7. Gestor reaplica os instrumentos; PDI técnico do cargo atual termina nesta etapa.
@@ -64,9 +65,39 @@ Solicitar promoção utiliza o formulário próprio e registra o gestor como sol
 no Zeev. O ciclo encerra depois de confirmado o protocolo. A alternativa de concluir
 sem solicitar promoção continua disponível, desde que não exista envio em confirmação.
 O gestor pode abrir um novo ciclo a partir de processo encerrado, com motivo. O anterior
-não reabre e admite um sucessor. T&D pode alterar prazo com motivo e cancelar com motivo.
+não reabre e admite um sucessor. T&D pode cancelar com motivo.
 Operações e mudanças de prazo/gestor geram histórico. Avaliações concluídas são preservadas.
 Não há aceite eletrônico do colaborador. Não há disparo de e-mails neste módulo.
+
+## Plano de ação e indicadores culturais
+
+O formulário preserva ação, como/onde, resultado esperado, responsável e situação e acrescenta
+ponto de melhoria, meta, prazo inicial, alavanca de desenvolvimento, pontos de atenção e recursos.
+Competência e princípio/comportamento são seleções oficiais, fornecidas por
+`GET /pdi/plano-acao/opcoes`: Aprendizado Contínuo, Comunicação Assertiva, Visão sistêmica e Foco
+em resultado; Lealdade, Respeito, Simplicidade e Dedicação. Novas gravações usam o rótulo canônico.
+
+`PATCH /pdi/:id/previsao-finalizacao` é exclusivo do gestor atual na etapa 4, inclusive quando
+T&D possui acesso ao plano. Registra data, autoria e histórico. A previsão não pode ser anterior
+à abertura nem aos prazos finais de ações não canceladas. Ações respeitam a previsão do gestor.
+O antigo prazo de T&D permanece no banco apenas como legado: não é exigido, exibido ou usado
+como limite. Não há preenchimento automático da previsão com esse valor antigo.
+O endpoint antigo `PATCH /pdi/:id/prazo` foi removido; T&D não define nem altera a previsão.
+A etapa 4 não avança sem previsão e sem ações com meta, ponto de melhoria, vínculos culturais,
+responsável e prazos. Acompanhamento na etapa 6 altera apenas situação, preservando os vínculos.
+Registros legados avançados e encerrados não são reclassificados nem reabertos.
+
+T&D dispõe do botão **Relatório anual** na página principal. `GET /pdi/relatorios/anual?ano=2026`
+usa o ano civil de Brasília. O resumo distingue abertos no ano e concluídos no ano; as distribuições
+consideram somente PDIs com status CONCLUIDO e encerramento naquele ano, e ações não canceladas.
+Cada categoria informa quantidade de ações e PDIs distintos. Um PDI pode figurar em mais de uma
+categoria; a soma das categorias não é o total de PDIs da empresa. Categorias vazias aparecem com zero.
+Valores antigos ausentes ou fora das opções oficiais entram em **Não informado / legado**, sem
+alterar os dados originais. O Excel contém Resumo, Competências, Princípios e Ações (detalhe integral).
+Leitura consistente, sem paginação e sem truncar: limites de 10.000 PDIs concluídos e 100.000 ações.
+
+Migration proprietária no backend AD: `20261210000000_pdi_plano_acao_cultura`, com campos opcionais
+para preservar o histórico. Não altera o prazo atual nem inventa categorias para ações existentes.
 
 `POST /pdi/:id/aprovacao-abertura` registra a decisão do superior. Esse superior consulta
 apenas dados da abertura; esse vínculo não concede acesso a avaliações/anexos ou ao
@@ -108,7 +139,7 @@ Todos exigem autenticação; permissões são revalidadas nos serviços.
 | GET          | `/pdi`, `/pdi/equipe`, `/pdi/:id`, `/pdi/:id/acesso` | Consultas autorizadas                |
 | POST         | `/pdi`                                               | Abertura pelo gestor                 |
 | POST         | `/pdi/:id/analisar`                                  | Análise de T&D                       |
-| PATCH        | `/pdi/:id/prazo`                                     | Prazo por T&D                        |
+| PATCH        | `/pdi/:id/previsao-finalizacao`                      | Previsão pelo gestor na etapa 4      |
 | POST/PATCH   | `/pdi/:id/acoes[/:acaoId]`                           | Formulário/progresso das ações       |
 | POST         | `/pdi/:id/acompanhamentos`                           | Conversa do gestor                   |
 | POST         | `/pdi/:id/etapas/:numero/concluir`                   | Etapas 4, 5, 6, 8 e 9                |

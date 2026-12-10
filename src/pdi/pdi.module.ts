@@ -14,16 +14,20 @@ import { PdiRegistrosService } from './pdi-registros.service';
 import { PdiPromocaoController } from './pdi-promocao.controller';
 import { PdiPromocaoService } from './pdi-promocao.service';
 import { PdiZeevClient } from './pdi-zeev.client';
+import { PdiRelatorioService } from './pdi-relatorio.service';
+import { PdiRelatorioController } from './pdi-relatorio.controller';
 
 @Module({
   imports: [AuthModule, PrismaModule],
   controllers: [
+    PdiRelatorioController,
     PdiQuestionariosController,
     PdiRegistrosController,
     PdiPromocaoController,
     PdiController,
   ],
   providers: [
+    PdiRelatorioService,
     PdiConsultaService,
     PdiTransacaoService,
     PdiOperacoesService,

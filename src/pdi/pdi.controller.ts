@@ -44,6 +44,18 @@ export class PdiController {
     return this.operacoes.equipe(query, user);
   }
 
+  @Get('plano-acao/opcoes') opcoesPlanoAcao(@User() user: any) {
+    return this.operacoes.opcoesPlanoAcao(user);
+  }
+
+  @Patch(':id/previsao-finalizacao') previsaoFinalizacao(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: any,
+    @User() user: any,
+  ) {
+    return this.operacoes.previsaoFinalizacao(id, body, user);
+  }
+
   @Post() abrir(@Body() body: any, @User() user: any) {
     return this.operacoes.abrir(body, user);
   }
@@ -78,14 +90,6 @@ export class PdiController {
     @User() user: any,
   ) {
     return this.operacoes.analisar(id, body, user);
-  }
-
-  @Patch(':id/prazo') prazo(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Body() body: any,
-    @User() user: any,
-  ) {
-    return this.operacoes.prazo(id, body, user);
   }
 
   @Post(':id/acoes') criarAcao(

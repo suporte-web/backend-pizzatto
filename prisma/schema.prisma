@@ -1,5 +1,5 @@
 // AUTO-GERADO a partir da fonte canônica do backend AD.
-// SHA256 da fonte: 66e2d4aaffdf2980f55366732265732c57ab90ae24650ce662264d3e94e2d1e1
+// SHA256 da fonte: 4e57c458212da8ec935f7bdfd49688ed710e5ac5cc5c68518e7d9f368babffe9
 // Aliases preservam a API histórica deste backend; não definem estruturas de banco.
 
 generator client {
@@ -128,6 +128,9 @@ model PdiPlano {
   superiorManualId         String?             @db.Uuid
   superiorManualGestorUsuario String?
   prazoFinal               DateTime?           @db.Date
+  dataPrevistaFinalizacao  DateTime?           @db.Date
+  previsaoDefinidaPorUsuario String?
+  previsaoDefinidaEm       DateTime?           @db.Timestamptz(6)
   prazoDefinidoPorUsuario   String?
   prazoDefinidoEm           DateTime?           @db.Timestamptz(6)
   motivoAlteracaoPrazo      String?
@@ -157,6 +160,7 @@ model PdiPlano {
   // A migration mantém um índice único parcial para um único PDI aberto por colaborador.
   @@index([colaboradorId, createdAt])
   @@index([status, prazoFinal])
+  @@index([status, dataPrevistaFinalizacao])
   @@index([superiorManualId, status])
   @@schema("pdi")
 }
@@ -188,6 +192,13 @@ model PdiAcao {
   titulo              String
   descricao           String?
   competencia         String?
+  principio           String?
+  pontoMelhoria       String?
+  meta                String?
+  prazoInicial        DateTime?     @db.Date
+  alavancaDesenvolvimento String?
+  pontosAtencao       String?
+  recursos            String?
   resultadoEsperado   String?
   responsavelUsuario  String?
   responsavelNome     String?
@@ -204,6 +215,8 @@ model PdiAcao {
 
   @@unique([id, pdiId])
   @@index([pdiId, status])
+  @@index([competencia])
+  @@index([principio])
   @@schema("pdi")
 }
 

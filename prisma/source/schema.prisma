@@ -130,6 +130,9 @@ model PdiPlano {
   superiorManualId         String?             @db.Uuid
   superiorManualGestorUsuario String?
   prazoFinal               DateTime?           @db.Date
+  dataPrevistaFinalizacao  DateTime?           @db.Date
+  previsaoDefinidaPorUsuario String?
+  previsaoDefinidaEm       DateTime?           @db.Timestamptz(6)
   prazoDefinidoPorUsuario   String?
   prazoDefinidoEm           DateTime?           @db.Timestamptz(6)
   motivoAlteracaoPrazo      String?
@@ -159,6 +162,7 @@ model PdiPlano {
   // A migration mantém um índice único parcial para um único PDI aberto por colaborador.
   @@index([colaboradorId, createdAt])
   @@index([status, prazoFinal])
+  @@index([status, dataPrevistaFinalizacao])
   @@index([superiorManualId, status])
   @@schema("pdi")
 }
@@ -192,6 +196,13 @@ model PdiAcao {
   titulo              String
   descricao           String?
   competencia         String?
+  principio           String?
+  pontoMelhoria       String?
+  meta                String?
+  prazoInicial        DateTime?     @db.Date
+  alavancaDesenvolvimento String?
+  pontosAtencao       String?
+  recursos            String?
   resultadoEsperado   String?
   responsavelUsuario  String?
   responsavelNome     String?
@@ -208,6 +219,8 @@ model PdiAcao {
 
   @@unique([id, pdiId])
   @@index([pdiId, status])
+  @@index([competencia])
+  @@index([principio])
   @@schema("pdi")
 }
 
