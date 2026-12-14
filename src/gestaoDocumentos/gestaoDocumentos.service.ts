@@ -1,4 +1,4 @@
-import { PrismaService } from '@/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import {
   BadRequestException,
   ConflictException,
@@ -96,14 +96,19 @@ export class GestaoDocumentosService {
 
     if (
       visibilidade === 'RESTRITO' &&
-      !['SETOR', 'GRUPO', 'USUARIO'].includes(tipoRestricao || '')
+      !['SETOR', 'GRUPO', 'USUARIO', 'SETOR_USUARIO'].includes(
+        tipoRestricao || '',
+      )
     ) {
       throw new BadRequestException(
-        'O tipo de restrição deve ser SETOR, GRUPO ou USUARIO.',
+        'O tipo de restrição deve ser SETOR, GRUPO, USUARIO ou SETOR_USUARIO.',
       );
     }
 
-    const acessos = this.parseArray(body.acessos);
+    const acessos =
+      visibilidade === 'RESTRITO'
+        ? this.normalizarAcessos(body.acessos, tipoRestricao!)
+        : [];
 
     if (visibilidade === 'RESTRITO' && acessos.length === 0) {
       throw new BadRequestException(
@@ -191,34 +196,10 @@ export class GestaoDocumentosService {
       }
 
       if (visibilidade === 'RESTRITO') {
-        const acessosNormalizados = acessos.map((acesso: any) => {
-          const valor =
-            acesso.valor ||
-            acesso.objectGUID ||
-            acesso.adObjectGuid ||
-            acesso.id ||
-            acesso.codigo;
-
-          if (!valor) {
-            throw new BadRequestException(
-              'Um dos acessos selecionados não possui um identificador válido.',
-            );
-          }
-
-          return {
-            documentoId: novoDocumento.id,
-            tipo: tipoRestricao!,
-            valor: String(valor),
-
-            nomeExibicao:
-              acesso.nome ||
-              acesso.name ||
-              acesso.cn ||
-              acesso.label ||
-              acesso.descricao ||
-              String(valor),
-          };
-        });
+        const acessosNormalizados = acessos.map((acesso) => ({
+          ...acesso,
+          documentoId: novoDocumento.id,
+        }));
 
         await transaction.documentoAcesso.createMany({
           data: acessosNormalizados,
@@ -256,6 +237,52 @@ export class GestaoDocumentosService {
       mensagem: 'Documento publicado com sucesso.',
       data: documento,
     };
+  }
+
+  private normalizarAcessos(value: unknown, tipoRestricao: string) {
+    const permitidos =
+      tipoRestricao === 'SETOR_USUARIO'
+        ? ['SETOR', 'USUARIO']
+        : [tipoRestricao];
+    const unicos = new Map<
+      string,
+      { tipo: string; valor: string; nomeExibicao: string }
+    >();
+    for (const acesso of this.parseArray(value)) {
+      const tipo = String(
+        acesso?.tipo ||
+          (tipoRestricao === 'SETOR_USUARIO' ? '' : tipoRestricao),
+      )
+        .trim()
+        .toUpperCase();
+      const valor = String(
+        acesso?.valor ||
+          acesso?.objectGUID ||
+          acesso?.adObjectGuid ||
+          acesso?.id ||
+          acesso?.codigo ||
+          '',
+      ).trim();
+      if (!permitidos.includes(tipo) || !valor) {
+        throw new BadRequestException(
+          'Cada acesso deve possuir um tipo autorizado e um identificador válido.',
+        );
+      }
+      unicos.set(tipo + ':' + valor.toLowerCase(), {
+        tipo,
+        valor,
+        nomeExibicao: String(
+          acesso.nome ||
+            acesso.nomeExibicao ||
+            acesso.name ||
+            acesso.cn ||
+            acesso.label ||
+            acesso.descricao ||
+            valor,
+        ),
+      });
+    }
+    return [...unicos.values()];
   }
 
   private parseArray(value: unknown): any[] {
@@ -1186,14 +1213,19 @@ export class GestaoDocumentosService {
 
     if (
       visibilidade === 'RESTRITO' &&
-      !['SETOR', 'GRUPO', 'USUARIO'].includes(tipoRestricao || '')
+      !['SETOR', 'GRUPO', 'USUARIO', 'SETOR_USUARIO'].includes(
+        tipoRestricao || '',
+      )
     ) {
       throw new BadRequestException(
-        'O tipo de restrição deve ser SETOR, GRUPO ou USUARIO.',
+        'O tipo de restrição deve ser SETOR, GRUPO, USUARIO ou SETOR_USUARIO.',
       );
     }
 
-    const acessos = this.parseArray(body.acessos);
+    const acessos =
+      visibilidade === 'RESTRITO'
+        ? this.normalizarAcessos(body.acessos, tipoRestricao!)
+        : [];
 
     if (visibilidade === 'RESTRITO' && acessos.length === 0) {
       throw new BadRequestException(
@@ -1329,36 +1361,10 @@ export class GestaoDocumentosService {
       }
 
       if (visibilidade === 'RESTRITO') {
-        const acessosNormalizados = acessos.map((acesso: any) => {
-          const valor =
-            acesso.valor ||
-            acesso.objectGUID ||
-            acesso.adObjectGuid ||
-            acesso.id ||
-            acesso.codigo;
-
-          if (!valor) {
-            throw new BadRequestException(
-              'Um dos acessos selecionados não possui um identificador válido.',
-            );
-          }
-
-          return {
-            documentoId,
-            tipo: tipoRestricao as 'SETOR' | 'GRUPO' | 'USUARIO',
-
-            valor: String(valor),
-
-            nomeExibicao:
-              acesso.nome ||
-              acesso.nomeExibicao ||
-              acesso.name ||
-              acesso.cn ||
-              acesso.label ||
-              acesso.descricao ||
-              String(valor),
-          };
-        });
+        const acessosNormalizados = acessos.map((acesso) => ({
+          ...acesso,
+          documentoId: documentoId,
+        }));
 
         await transaction.documentoAcesso.createMany({
           data: acessosNormalizados,
@@ -1704,7 +1710,7 @@ export class GestaoDocumentosService {
             ? [
                 {
                   visibilidade: 'RESTRITO',
-                  tipoRestricao: 'SETOR',
+                  tipoRestricao: { in: ['SETOR', 'SETOR_USUARIO'] },
 
                   DocumentoAcesso: {
                     some: {
@@ -1725,7 +1731,7 @@ export class GestaoDocumentosService {
            */
           {
             visibilidade: 'RESTRITO',
-            tipoRestricao: 'USUARIO',
+            tipoRestricao: { in: ['USUARIO', 'SETOR_USUARIO'] },
 
             DocumentoAcesso: {
               some: {
@@ -2060,23 +2066,17 @@ export class GestaoDocumentosService {
       return false;
     }
 
-    if (documento.tipoRestricao === 'SETOR' && setorColaborador) {
-      return documento.DocumentoAcesso.some(
-        (acesso: any) =>
+    return documento.DocumentoAcesso.some(
+      (acesso: any) =>
+        (['SETOR', 'SETOR_USUARIO'].includes(documento.tipoRestricao) &&
           acesso.tipo === 'SETOR' &&
+          !!setorColaborador &&
           this.normalizarComparacao(acesso.valor) ===
-            this.normalizarComparacao(setorColaborador),
-      );
-    }
-
-    if (documento.tipoRestricao === 'USUARIO') {
-      return documento.DocumentoAcesso.some(
-        (acesso: any) =>
-          acesso.tipo === 'USUARIO' && String(acesso.valor) === colaboradorId,
-      );
-    }
-
-    return false;
+            this.normalizarComparacao(setorColaborador)) ||
+        (['USUARIO', 'SETOR_USUARIO'].includes(documento.tipoRestricao) &&
+          acesso.tipo === 'USUARIO' &&
+          String(acesso.valor).toLowerCase() === colaboradorId.toLowerCase()),
+    );
   }
 
   async visualizarAceites(idDocumento: string) {
