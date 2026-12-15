@@ -588,6 +588,7 @@ model Mural {
     mensagem            String
     caminhoImagem       String?
     ativo               Boolean         @default(true)
+    publicarEm          DateTime        @default(now()) @db.Timestamptz(6)
     validoAte           String?
     criadoPor           String
     importante          Boolean         @default(false)
@@ -607,6 +608,7 @@ model Mural {
     updatedAt           DateTime        @default(now()) @updatedAt @map("updatedAt") @db.Timestamp(6)
 
   @@map("Mural")
+  @@index([ativo, publicarEm])
 
   @@schema("public")
 }

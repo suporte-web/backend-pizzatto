@@ -1,5 +1,5 @@
 // AUTO-GERADO a partir da fonte canônica do backend AD.
-// SHA256 da fonte: 4e57c458212da8ec935f7bdfd49688ed710e5ac5cc5c68518e7d9f368babffe9
+// SHA256 da fonte: 86b8e36b46d0bea64f5831ab9bc0a9d9b1d2b504c67b6b128e2e0c88d41484e3
 // Aliases preservam a API histórica deste backend; não definem estruturas de banco.
 
 generator client {
@@ -572,6 +572,7 @@ model Mural {
     mensagem            String
     caminhoImagem       String?
     ativo               Boolean         @default(true)
+    publicarEm          DateTime        @default(now()) @db.Timestamptz(6)
     validoAte           String?
     criadoPor           String
     importante          Boolean         @default(false)
@@ -591,6 +592,7 @@ model Mural {
     updatedAt           DateTime        @default(now()) @map("updatedAt") @db.Timestamp(6)
 
   @@map("Mural")
+  @@index([ativo, publicarEm])
 
   @@schema("public")
 }
