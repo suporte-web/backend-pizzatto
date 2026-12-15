@@ -67,6 +67,25 @@ describe('Envio em cópia oculta (SMTP simulado)', () => {
       rejeitados: ['b@example.com'],
     });
   });
+  it('encaminha a logo incorporada junto ao HTML no mesmo envio em CCO', async () => {
+    const anexos = [
+      {
+        filename: 'logo.png',
+        content: Buffer.from('logo'),
+        cid: 'logo-feriados',
+        contentType: 'image/png',
+        contentDisposition: 'inline' as const,
+      },
+    ];
+    await service.enviarEmCopiaOculta(['a@example.com'], {
+      ...mensagem,
+      html: '<img src="cid:logo-feriados" alt="Pizzattolog" />',
+      anexos,
+    });
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(sendMail.mock.calls[0][0].attachments).toEqual(anexos);
+    expect(sendMail.mock.calls[0][0].bcc).toEqual(['a@example.com']);
+  });
   it.each([
     { emails: [] },
     { emails: ['invalido'] },

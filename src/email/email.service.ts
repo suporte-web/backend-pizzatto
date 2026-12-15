@@ -1,6 +1,13 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 
+export interface MensagemEmail {
+  assunto: string;
+  html: string;
+  texto: string;
+  anexos?: nodemailer.SendMailOptions['attachments'];
+}
+
 export interface ResultadoEnvioEmail {
   aceitos: string[];
   rejeitados: string[];
@@ -25,10 +32,7 @@ export class EmailService {
     }
   }
 
-  async enviar(
-    destinatario: string,
-    mensagem: { assunto: string; html: string; texto: string },
-  ) {
+  async enviar(destinatario: string, mensagem: MensagemEmail) {
     const resultado = await this.enviarMensagem({ to: destinatario }, mensagem);
     if (!resultado.aceitos.includes(destinatario.trim().toLowerCase())) {
       throw new ServiceUnavailableException(
@@ -39,7 +43,7 @@ export class EmailService {
 
   async enviarEmCopiaOculta(
     destinatarios: string[],
-    mensagem: { assunto: string; html: string; texto: string },
+    mensagem: MensagemEmail,
   ): Promise<ResultadoEnvioEmail> {
     const emails = [
       ...new Set(destinatarios.map((email) => email.trim().toLowerCase())),
@@ -59,7 +63,7 @@ export class EmailService {
 
   private async enviarMensagem(
     destinatarios: { to?: string; bcc?: string[] },
-    mensagem: { assunto: string; html: string; texto: string },
+    mensagem: MensagemEmail,
   ): Promise<ResultadoEnvioEmail> {
     this.validarConfiguracao();
     const port = Number(process.env.SMTP_PORT || 465);
@@ -84,6 +88,7 @@ export class EmailService {
         subject: mensagem.assunto,
         html: mensagem.html,
         text: mensagem.texto,
+        ...(mensagem.anexos?.length ? { attachments: mensagem.anexos } : {}),
       });
       const enderecos = (lista: Array<string | { address: string }> = []) =>
         lista

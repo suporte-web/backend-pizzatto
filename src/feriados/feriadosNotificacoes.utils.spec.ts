@@ -205,7 +205,10 @@ describe('Mensagem padrão', () => {
     const f = { ...feriado('2026-11-02'), nome: '<img src=x>' };
     expect(
       montarMensagem(f, f.dataFeriado, 'grh@example.com').html,
-    ).not.toContain('<img');
+    ).not.toContain('<img src=x>');
+    expect(montarMensagem(f, f.dataFeriado, 'grh@example.com').html).toContain(
+      '&lt;img src=x&gt;',
+    );
     expect(() => montarMensagem(f, f.dataFeriado, '@grh')).toThrow(
       'FERIADOS_EMAIL_GRH',
     );
