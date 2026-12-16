@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,6 +10,7 @@ import { APL_CONFIG, APL_METODO, validarModeloApl } from './pdi-apl';
 import {
   escolha,
   exigirTd,
+  identidadePdi,
   texto,
   tiposPergunta,
   tiposQuestionario,
@@ -117,9 +119,11 @@ export class PdiQuestionariosService {
   }
 
   listar(user: any) {
-    exigirTd(user);
+    if (!user?.roles?.includes('DESENVOLVIMENTO')) exigirTd(user);
+    else identidadePdi(user);
     return this.prisma.pdiQuestionario.findMany({
       include: {
+        _count: { select: { avaliacoes: true, registrosRealizados: true } },
         perguntas: {
           include: { alternativas: { orderBy: { ordem: 'asc' } } },
           orderBy: { ordem: 'asc' },
@@ -130,8 +134,101 @@ export class PdiQuestionariosService {
   }
 
   configuracaoApl(user: any) {
-    exigirTd(user);
+    if (!user?.roles?.includes('DESENVOLVIMENTO')) exigirTd(user);
+    else identidadePdi(user);
     return APL_CONFIG;
+  }
+
+  async excluir(id: string, body: any, user: any) {
+    const actor = identidadePdi(user);
+    if (!Array.isArray(user?.roles) || !user.roles.includes('DESENVOLVIMENTO'))
+      throw new ForbiddenException(
+        'A exclusão de questionários é exclusiva de DESENVOLVIMENTO.',
+      );
+    if (body?.confirmacao !== 'EXCLUIR')
+      throw new BadRequestException(
+        'Digite EXCLUIR para confirmar a exclusão do questionário.',
+      );
+    if (body?.excluirVinculos !== true)
+      throw new BadRequestException(
+        'Confirme a exclusão das avaliações e respostas vinculadas ao questionário.',
+      );
+    return this.prisma.$transaction(
+      async (tx) => {
+        const ref = await tx.pdiQuestionario.findUnique({
+          where: { id },
+          select: { tipo: true },
+        });
+        if (!ref) throw new NotFoundException('Questionário não encontrado.');
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`pdi-questionario:${ref.tipo}`}))::text AS lock`;
+        await tx.$queryRaw`SELECT id FROM public."UsuarioChat" WHERE id IN (
+        SELECT p."colaboradorId" FROM pdi."PdiPlano" p JOIN pdi."PdiAvaliacao" a ON a."pdiId"=p.id WHERE a."questionarioId"=${id}::uuid
+      ) ORDER BY id FOR UPDATE`;
+        await tx.$queryRaw`SELECT id FROM pdi."PdiPlano" WHERE id IN (
+        SELECT "pdiId" FROM pdi."PdiAvaliacao" WHERE "questionarioId"=${id}::uuid
+      ) ORDER BY id FOR UPDATE`;
+        await tx.$queryRaw`SELECT id FROM pdi."PdiQuestionario" WHERE id=${id}::uuid FOR UPDATE`;
+        const questionario = await tx.pdiQuestionario.findUnique({
+          where: { id },
+          include: {
+            _count: { select: { avaliacoes: true, registrosRealizados: true } },
+          },
+        });
+        if (!questionario)
+          throw new NotFoundException('Questionário não encontrado.');
+        const vinculos = await tx.pdiAvaliacao.findMany({
+          where: { questionarioId: id },
+          select: { pdiId: true },
+        });
+        const pdis = [...new Set(vinculos.map((v) => v.pdiId))];
+        // Exceção limitada a esta versão e a esta transação, inclusive para versões publicadas.
+        await tx.$queryRaw`SELECT set_config('pdi.exclusao_questionario', ${questionario.id}, true)`;
+        await tx.audit_logs.create({
+          data: {
+            acao: JSON.stringify({
+              operacao: 'PDI_QUESTIONARIO_EXCLUIDO',
+              questionarioId: questionario.id,
+              titulo: questionario.titulo,
+              tipo: questionario.tipo,
+              versao: questionario.versao,
+              avaliacoesPdi: questionario._count.avaliacoes,
+              avaliacoesRealizadas: questionario._count.registrosRealizados,
+              pdis,
+            }),
+            entidade: actor.sam,
+            filialEntidade: user?.company || null,
+          },
+        });
+        await tx.pdiResposta.deleteMany({ where: { questionarioId: id } });
+        await tx.pdiAvaliacao.deleteMany({
+          where: { questionarioId: id, momento: 'FINAL' },
+        });
+        await tx.pdiAvaliacao.deleteMany({ where: { questionarioId: id } });
+        await tx.pdiRegistroAvaliacao.deleteMany({
+          where: { questionarioId: id },
+        });
+        if (pdis.length)
+          await tx.pdiHistorico.createMany({
+            data: pdis.map((pdiId) => ({
+              pdiId,
+              tipo: 'QUESTIONARIO_EXCLUIDO',
+              responsavelUsuario: actor.sam,
+              descricao: `Desenvolvimento excluiu o questionário "${questionario.titulo}" (versão ${questionario.versao}) e suas avaliações vinculadas.`,
+              dadosNovos: { questionarioId: id },
+            })),
+          });
+        await tx.pdiAlternativa.deleteMany({
+          where: { pergunta: { questionarioId: id } },
+        });
+        await tx.pdiPergunta.deleteMany({ where: { questionarioId: id } });
+        await tx.pdiQuestionario.delete({ where: { id } });
+        return {
+          message:
+            'Questionário e avaliações vinculadas excluídos definitivamente.',
+        };
+      },
+      { maxWait: 5000, timeout: 30000 },
+    );
   }
 
   async salvar(id: string | undefined, body: any, user: any) {

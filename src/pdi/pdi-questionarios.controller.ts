@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -37,5 +38,12 @@ export class PdiQuestionariosController {
     @User() user: any,
   ) {
     return this.service.publicar(id, user);
+  }
+  @Delete(':id') excluir(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: any,
+    @User() user: any,
+  ) {
+    return this.service.excluir(id, body, user);
   }
 }

@@ -16,6 +16,7 @@ import { PdiPromocaoService } from './pdi-promocao.service';
 import { PdiZeevClient } from './pdi-zeev.client';
 import { PdiRelatorioService } from './pdi-relatorio.service';
 import { PdiRelatorioController } from './pdi-relatorio.controller';
+import { PdiExclusaoService } from './pdi-exclusao.service';
 
 @Module({
   imports: [AuthModule, PrismaModule],
@@ -37,6 +38,7 @@ import { PdiRelatorioController } from './pdi-relatorio.controller';
     PdiRegistrosService,
     PdiPromocaoService,
     PdiZeevClient,
+    PdiExclusaoService,
   ],
 })
 export class PdiModule {}

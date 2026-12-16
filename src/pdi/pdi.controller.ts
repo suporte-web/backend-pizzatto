@@ -4,6 +4,7 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -23,6 +24,7 @@ import { PdiConsultaService } from './pdi-consulta.service';
 import { PdiOperacoesService } from './pdi-operacoes.service';
 import { PdiAvaliacoesService } from './pdi-avaliacoes.service';
 import { PdiAnexosService } from './pdi-anexos.service';
+import { PdiExclusaoService } from './pdi-exclusao.service';
 
 @ApiTags('PDI')
 @Controller('pdi')
@@ -33,6 +35,7 @@ export class PdiController {
     private readonly operacoes: PdiOperacoesService,
     private readonly avaliacoes: PdiAvaliacoesService,
     private readonly anexos: PdiAnexosService,
+    private readonly exclusao: PdiExclusaoService,
   ) {}
 
   @Get()
@@ -197,6 +200,14 @@ export class PdiController {
   @Get(':id')
   detalhar(@Param('id', new ParseUUIDPipe()) id: string, @User() user: any) {
     return this.consulta.detalhar(id, user);
+  }
+  @Delete(':id')
+  excluir(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: any,
+    @User() user: any,
+  ) {
+    return this.exclusao.excluir(id, body, user);
   }
   @Get(':id/acesso')
   acesso(@Param('id', new ParseUUIDPipe()) id: string, @User() user: any) {
