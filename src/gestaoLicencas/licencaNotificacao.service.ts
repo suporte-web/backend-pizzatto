@@ -56,6 +56,10 @@ export class LicencaNotificacaoService {
       where: {
         ativo: true,
 
+        status: {
+          not: 'BAIXADA',
+        },
+
         responsavelEmail: {
           not: null,
         },
