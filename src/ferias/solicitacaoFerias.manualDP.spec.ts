@@ -9,6 +9,7 @@ jest.mock('../../generated/prisma/client', () => ({
 }));
 import { SolicitacaoFeriasService } from './solicitacaoFerias.service';
 import { FeriasRegrasService } from './feriasRegras.service';
+import { exigirParcelaParaDocumento } from './feriasAssinaturas-regras';
 
 describe('Cadastro manual do DP com duas aprovações', () => {
   let prisma: any,
@@ -412,20 +413,7 @@ describe('Cadastro manual do DP com duas aprovações', () => {
       aprovacaoGestorUsuario: 'GESTOR',
       aprovadoEm: null,
     });
-    await expect(
-      service.disponibilizarDocumento(
-        {
-          parcelaId: 'parcela0',
-          arquivo: {
-            originalname: 'teste.pdf',
-            mimetype: 'application/pdf',
-            size: 5,
-          } as any,
-        },
-        'ip',
-        dp,
-      ),
-    ).rejects.toThrow('ainda não está aprovado');
+    expect(() => exigirParcelaParaDocumento({ ...parcelas[0], SolicitacaoFerias: solicitacao })).toThrow('ainda não está aprovada');
     await expect(
       service.aprovarSolicitacao('parcela0', 'ip', gestor, ''),
     ).rejects.toThrow('superior do gestor');

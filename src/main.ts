@@ -5,6 +5,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { join } from 'path';
 import { AppModule } from './app.module';
+import { documentoFeriasPublico } from './docsales/assinaturas-publico';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -22,6 +23,8 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // Documentos de férias são servidos somente pelas rotas autenticadas.
+  app.use((req, res, next) => documentoFeriasPublico(req.path) ? res.status(404).end() : next());
   app.useStaticAssets(join(process.cwd(), 'downloads'), {
     prefix: '/downloads/',
   });

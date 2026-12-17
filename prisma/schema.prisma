@@ -1,5 +1,5 @@
 // AUTO-GERADO a partir da fonte canônica do backend AD.
-// SHA256 da fonte: 86b8e36b46d0bea64f5831ab9bc0a9d9b1d2b504c67b6b128e2e0c88d41484e3
+// SHA256 da fonte: bdf52b27ec8ff6d640b76c334d51bddde25ed10ab38913cc843059953dd15885
 // Aliases preservam a API histórica deste backend; não definem estruturas de banco.
 
 generator client {
@@ -10,7 +10,118 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["public", "pdi"]
+  schemas  = ["public", "pdi", "assinaturas"]
+}
+
+model AssinaturaDocumento {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  modulo                 String
+  referenciaId           String    @db.Uuid
+  documentoFeriasId      String?   @unique @db.Uuid
+  documentoFinalId       String?   @unique @db.Uuid
+  codigo                 String    @unique
+  descricao              String
+  status                 String    @default("PENDENTE_ENVIO")
+  ativo                  Boolean   @default(true)
+  externoId              Int?      @unique
+  criadorEmail           String
+  originalNome           String
+  originalHash           String
+  preparadoHash          String
+  finalHash              String?
+  paginaAssinaturas      Int
+  contexto               Json
+  prazoAssinatura         DateTime  @db.Date
+  enviadoForaPrazo       Boolean
+  diasAtrasoEnvio         Int       @default(0)
+  justificativaAtraso     String?
+  criadoPorUsuario       String
+  criadoPorNome          String
+  enviadoEm              DateTime?
+  concluidoEm            DateTime?
+  concluidoForaPrazo     Boolean?
+  expiraEm               DateTime  @db.Date
+  cancelamentoEm         DateTime?
+  motivoCancelamento     String?
+  ultimaSincronizacao    DateTime?
+  sincronizarApos         DateTime  @default(now())
+  erro                   String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt @default(now()) @db.Timestamp(6)
+
+  documentoFerias DocumentoFerias? @relation("AssinaturaOriginal", fields: [documentoFeriasId], references: [id], onDelete: Restrict)
+  documentoFinal  DocumentoFerias? @relation("AssinaturaFinal", fields: [documentoFinalId], references: [id], onDelete: Restrict)
+  signatarios     AssinaturaSignatario[]
+  eventos         AssinaturaEvento[]
+  operacoes       AssinaturaOperacao[]
+
+  @@index([modulo, referenciaId, createdAt])
+  @@index([status, sincronizarApos])
+  @@schema("assinaturas")
+}
+
+model AssinaturaSignatario {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentoId    String   @db.Uuid
+  usuarioId      String   @db.Uuid
+  adObjectGuid   String
+  nome           String
+  email          String
+  papel          String
+  ordem          Int
+  externoId      String?
+  status         String   @default("waiting")
+  assinadoEm     DateTime?
+  createdAt      DateTime @default(now())
+
+  documento AssinaturaDocumento @relation(fields: [documentoId], references: [id], onDelete: Restrict)
+  usuario   UsuarioChat         @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  @@unique([documentoId, ordem])
+  @@unique([documentoId, usuarioId])
+  @@index([usuarioId])
+  @@schema("assinaturas")
+}
+
+model AssinaturaEvento {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentoId        String   @db.Uuid
+  chave              String   @unique
+  tipo               String
+  descricao          String
+  responsavelUsuario String?
+  createdAt          DateTime @default(now())
+  documento AssinaturaDocumento @relation(fields: [documentoId], references: [id], onDelete: Restrict)
+  @@index([documentoId, createdAt])
+  @@schema("assinaturas")
+}
+
+model AssinaturaOperacao {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentoId    String    @db.Uuid
+  chave          String    @unique
+  tipo           String
+  status         String    @default("PENDENTE")
+  iniciadaEm     DateTime?
+  tentarApos     DateTime  @default(now())
+  tentativas     Int       @default(0)
+  erro           String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt @default(now()) @db.Timestamp(6)
+  documento AssinaturaDocumento @relation(fields: [documentoId], references: [id], onDelete: Restrict)
+  @@index([status, tentarApos])
+  @@schema("assinaturas")
+}
+
+model AssinaturaConfiguracao {
+  chave           String   @id
+  criadorEmail    String
+  signatarioDPId  String   @db.Uuid
+  webhookSegredo  String   @unique
+  atualizadoPor  String
+  updatedAt       DateTime @updatedAt @default(now()) @db.Timestamp(6)
+  signatarioDP UsuarioChat @relation(fields: [signatarioDPId], references: [id], onDelete: Restrict)
+  @@schema("assinaturas")
 }
 
 enum PdiModalidade {
@@ -975,6 +1086,8 @@ model UsuarioChat {
   pdis                            PdiPlano[]
   avaliacoesRealizadasPdi          PdiRegistroAvaliacao[]
   aprovacoesPdiManuais             PdiPlano[]                                @relation("PdiSuperiorManual")
+  assinaturas                     AssinaturaSignatario[]
+  configuracoesAssinatura          AssinaturaConfiguracao[]
 
   @@index([usuario])
   @@index([email])
@@ -2386,6 +2499,8 @@ model DocumentoFerias {
   updatedAt              DateTime @default(now()) @db.Timestamp(6)
 
   ParcelaFerias                ParcelaFerias         @relation(fields: [parcelaId], references: [id], onDelete: Cascade)
+  assinaturaOriginal     AssinaturaDocumento?  @relation("AssinaturaOriginal")
+  assinaturaFinal        AssinaturaDocumento?  @relation("AssinaturaFinal")
 
   @@index([parcelaId])
   @@index([tipoDocumento])

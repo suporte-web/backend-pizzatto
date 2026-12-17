@@ -3,6 +3,7 @@ import { ClientIp } from '@/decorator/client-ip.decorator';
 import { User } from '@/decorator/user.decorator';
 import {
   Body,
+  BadRequestException,
   Controller,
   FileTypeValidator,
   Get,
@@ -22,6 +23,8 @@ import { AlertasFeriasService } from './alertasFerias.service';
 import { FeriasEmailService } from './feriasEmail.service';
 import { ReplanejamentoFeriasService } from './replanejamentoFerias.service';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { FeriasAssinaturasService } from './feriasAssinaturas.service';
+import { DocumentoAssinaturaDto } from '../docsales/assinaturas.dto';
 
 @ApiTags('Férias')
 @Controller('ferias')
@@ -38,6 +41,7 @@ export class FeriasController {
 
     private readonly emailService: FeriasEmailService,
     private readonly replanejamentoService: ReplanejamentoFeriasService,
+    private readonly assinaturasService: FeriasAssinaturasService,
   ) {}
 
   @Post('gerar-periodos-aquisitivos')
@@ -222,64 +226,22 @@ export class FeriasController {
     )
     arquivo: Express.Multer.File,
 
-    @Body('parcelaId') parcelaId: string,
+    @Body() body: DocumentoAssinaturaDto,
 
     @ClientIp() ip: string,
 
     @User() user: any,
   ) {
-    return this.solicitacaoService.disponibilizarDocumento(
-      {
-        parcelaId,
-        arquivo,
-      },
-      ip,
-      user,
-    );
+    return this.assinaturasService.disponibilizar(body, arquivo, user, ip);
   }
 
   @Post('parcela/documento/assinado')
-  @UseInterceptors(
-    FileInterceptor('arquivo', {
-      limits: {
-        fileSize: 10 * 1024 * 1024,
-      },
-    }),
-  )
-  @ApiConsumes('multipart/form-data')
   @ApiOperation({
-    summary: 'Envia o documento de férias assinado pelo colaborador',
+    summary: 'Envio manual desativado. Utilize a assinatura eletrônica.',
+    deprecated: true,
   })
-  async enviarDocumentoAssinado(
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          new MaxFileSizeValidator({
-            maxSize: 10 * 1024 * 1024,
-          }),
-          new FileTypeValidator({
-            fileType: 'application/pdf',
-          }),
-        ],
-        fileIsRequired: true,
-      }),
-    )
-    arquivo: Express.Multer.File,
-
-    @Body('parcelaId') parcelaId: string,
-
-    @ClientIp() ip: string,
-
-    @User() user: any,
-  ) {
-    return await this.solicitacaoService.enviarDocumentoAssinado(
-      {
-        parcelaId,
-        arquivo,
-      },
-      ip,
-      user,
-    );
+  async enviarDocumentoAssinado() {
+    throw new BadRequestException('O envio manual foi desativado. Utilize a assinatura eletrônica pela DocSales.');
   }
 
   @Post('atualizar-status-automaticos')

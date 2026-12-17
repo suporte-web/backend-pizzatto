@@ -1,3 +1,4 @@
+import { bloquearAssinaturasFerias } from './feriasAssinaturas-bloqueio';
 import {
   BadRequestException,
   ConflictException,
@@ -330,6 +331,7 @@ export class ReplanejamentoFeriasService {
             throw new ConflictException(
               'Uma parcela foi alterada durante o replanejamento.',
             );
+          await bloquearAssinaturasFerias(tx, c.abertas.map(p => p.id), 'Parcela substituída pelo replanejamento de férias.', user?.sam);
         }
         if (novas.length)
           await tx.parcelaFerias.createMany({

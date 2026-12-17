@@ -101,6 +101,7 @@ describe('Replanejamento do DP após férias retiradas', () => {
       },
     });
     prisma = {
+      assinaturaDocumento: { findMany: jest.fn().mockResolvedValue([]) },
       solicitacaoFerias: {
         findUnique: jest.fn(async () => carregada()),
         update: jest.fn(async ({ data }) => Object.assign(s, data)),

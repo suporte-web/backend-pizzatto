@@ -14,6 +14,7 @@ describe('Visibilidade e cancelamento das solicitações de férias', () => {
 
   beforeEach(() => {
     prisma = {
+      assinaturaDocumento: { findMany: jest.fn().mockResolvedValue([]) },
       solicitacaoFerias: {
         findMany: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(0),
