@@ -17,6 +17,8 @@ import * as path from 'path';
 import { CnpjNichoValidator } from './validators/cnpj-nicho.validator';
 import { RegimeTributarioCnpj } from '../../generated/prisma/enums';
 import { CnpjSimplesService } from './cnpj-simples.service';
+import type { ResultadoSimples } from './cnpj-simples.service';
+import { CnpjaError, CnpjaService } from './cnpja.service';
 import { Cron } from '@nestjs/schedule';
 
 export type FonteStatus =
@@ -62,6 +64,7 @@ export class CnpjConsultaService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cnpjSimplesService: CnpjSimplesService,
+    private readonly cnpjaService: CnpjaService,
   ) {}
 
   private limparCnpj(cnpj: unknown): string {
@@ -431,18 +434,21 @@ export class CnpjConsultaService {
 
   private cacheEmpresaReferencia: {
     cnpj: string;
+    fonteCadastral: 'CNPJA' | undefined;
     dados: Record<string, any>;
     expiraEm: number;
   } | null = null;
 
   private async consultarEmpresaReferencia(
     cnpj: string,
+    fonteCadastral?: 'CNPJA',
   ): Promise<ResultadoFonte<Record<string, any>>> {
     const agora = Date.now();
 
     if (
       this.cacheEmpresaReferencia &&
       this.cacheEmpresaReferencia.cnpj === cnpj &&
+      this.cacheEmpresaReferencia.fonteCadastral === fonteCadastral &&
       this.cacheEmpresaReferencia.expiraEm > agora
     ) {
       return this.resultadoFonte(
@@ -452,11 +458,15 @@ export class CnpjConsultaService {
       );
     }
 
-    const resultado = await this.consultarReceitaComFallback(cnpj);
+    const resultado =
+      fonteCadastral === 'CNPJA'
+        ? await this.consultarCadastroCnpja(cnpj)
+        : await this.consultarReceitaComFallback(cnpj);
 
     if (resultado.status === 'SUCESSO' && resultado.dados) {
       this.cacheEmpresaReferencia = {
         cnpj,
+        fonteCadastral,
         dados: resultado.dados,
         expiraEm: agora + 24 * 60 * 60 * 1000,
       };
@@ -1759,7 +1769,62 @@ export class CnpjConsultaService {
     });
   }
 
-  async consultar(cnpj: string): Promise<ConsultaCnpjAgregada> {
+  private async consultarCadastroCnpja(
+    cnpj: string,
+  ): Promise<ResultadoFonte<Record<string, any>>> {
+    try {
+      return this.resultadoFonte(
+        'CNPJá v2',
+        'SUCESSO',
+        await this.cnpjaService.consultar(cnpj),
+      );
+    } catch (error) {
+      if (!(error instanceof CnpjaError)) throw error;
+      throw new HttpException(
+        {
+          message: error.message,
+          fonte: 'CNPJá v2',
+          statusProvedor: error.status,
+        },
+        [404, 429].includes(error.status) ? error.status : 502,
+      );
+    }
+  }
+
+  private simplesCnpja(dados: Record<string, any>): ResultadoSimples {
+    const optanteSimples = this.booleanNullable(dados.opcao_pelo_simples);
+    const optanteMei = this.booleanNullable(dados.opcao_pelo_mei);
+    return {
+      optanteSimples,
+      optanteMei,
+      dataOpcaoSimples: dados.data_opcao_pelo_simples ?? null,
+      dataExclusaoSimples: dados.data_exclusao_do_simples ?? null,
+      fonte: 'CNPJá v2',
+      verificacao:
+        optanteSimples !== null || optanteMei !== null
+          ? 'INDICADO_POR_API'
+          : 'NAO_IDENTIFICADO',
+      consultadoEm: new Date().toISOString(),
+      fontesConsultadas: [
+        {
+          fonte: 'CNPJá v2',
+          optanteSimples,
+          optanteMei,
+          atualizadoEm: dados.cnpja_regime_atualizado_em ?? null,
+        },
+      ],
+      requerConfirmacaoOficial: true,
+      portalOficial: 'https://www8.receita.fazenda.gov.br/SimplesNacional/',
+    };
+  }
+
+  async consultar(
+    cnpj: string,
+    fonteCadastral?: 'CNPJA',
+  ): Promise<ConsultaCnpjAgregada> {
+    if (fonteCadastral !== undefined && fonteCadastral !== 'CNPJA')
+      throw new BadRequestException('Fonte cadastral inválida.');
+    const usarCnpja = fonteCadastral === 'CNPJA';
     const cnpjLimpo = this.limparCnpj(cnpj);
 
     if (!cnpjLimpo) {
@@ -1773,10 +1838,18 @@ export class CnpjConsultaService {
     /*
      * Empresa que está sendo consultada.
      */
-    const receita = await this.consultarReceitaComFallback(cnpjLimpo);
+    const receita = usarCnpja
+      ? await this.consultarCadastroCnpja(cnpjLimpo)
+      : await this.consultarReceitaComFallback(cnpjLimpo);
 
-    const minhaReceita =
-      receita.fonte === 'Minha Receita'
+    const minhaReceita = usarCnpja
+      ? this.resultadoFonte<Record<string, any>>(
+          'Minha Receita',
+          'NAO_CONFIGURADA',
+          null,
+          'Não utilizada: cadastro e tributação consultados na CNPJá.',
+        )
+      : receita.fonte === 'Minha Receita'
         ? receita
         : await this.consultarMinhaReceita(cnpjLimpo);
 
@@ -1835,12 +1908,15 @@ export class CnpjConsultaService {
           : (receita.dados.regime_tributario ?? []),
     };
 
-    const resultadoSimples = await this.cnpjSimplesService.consultar(
-      cnpjLimpo,
-      receita.dados,
-      receita.fonte,
-      dadosMinhaReceita,
-    );
+    const resultadoSimples =
+      usarCnpja && receita.dados
+        ? this.simplesCnpja(receita.dados)
+        : await this.cnpjSimplesService.consultar(
+            cnpjLimpo,
+            receita.dados,
+            receita.fonte,
+            dadosMinhaReceita,
+          );
 
     const ultimaVerificacaoOficial =
       await this.prisma.cnpjSimplesVerificacao.findFirst({
@@ -1852,7 +1928,7 @@ export class CnpjConsultaService {
       });
 
     const simples = this.resultadoFonte(
-      'Consulta híbrida do Simples Nacional',
+      usarCnpja ? 'CNPJá v2' : 'Consulta híbrida do Simples Nacional',
       'SUCESSO',
       {
         ...resultadoSimples,
@@ -1880,9 +1956,12 @@ export class CnpjConsultaService {
       },
     };
 
-    const regimeTributario = possuiDivergencia
-      ? RegimeTributarioCnpj.NAO_IDENTIFICADO
-      : this.identificarRegimeTributario(receitaComSimples);
+    const regimeTributario = usarCnpja
+      ? (receita.dados.regimeTributario ??
+        RegimeTributarioCnpj.NAO_IDENTIFICADO)
+      : possuiDivergencia
+        ? RegimeTributarioCnpj.NAO_IDENTIFICADO
+        : this.identificarRegimeTributario(receitaComSimples);
 
     const uf = receita.dados?.uf;
 
@@ -1902,8 +1981,10 @@ export class CnpjConsultaService {
       );
     }
 
-    const empresaReferencia =
-      await this.consultarEmpresaReferencia(cnpjReferencia);
+    const empresaReferencia = await this.consultarEmpresaReferencia(
+      cnpjReferencia,
+      fonteCadastral,
+    );
 
     // console.log('[CNPJ] Empresa de referência:', {
     //   cnpj: cnpjReferencia,

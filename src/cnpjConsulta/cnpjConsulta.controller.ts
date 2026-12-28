@@ -35,7 +35,7 @@ export class CnpjConsultaController {
     summary: 'Consultar dados externos de um CNPJ sem salvar',
   })
   async consultar(@Body() body: any) {
-    return this.cnpjConsultaService.consultar(body.cnpj);
+    return this.cnpjConsultaService.consultar(body.cnpj, body.fonteCadastral);
   }
 
   @Post('create')

@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
-import { exigirParcelaParaDocumento } from './feriasAssinaturas-regras';
+import { exigirDocumentoNaoAssinado, exigirParcelaParaDocumento } from './feriasAssinaturas-regras';
 import { DocSalesClient } from '../docsales/docsales.client';
 import {
   DocSalesService,
@@ -289,7 +289,9 @@ export class FeriasAssinaturasService implements OnModuleInit {
           );
         const ativos = await tx.assinaturaDocumento.findMany({
           where: { modulo: 'FERIAS', referenciaId: p.id, ativo: true },
+          include: { signatarios: true },
         });
+        exigirDocumentoNaoAssinado(ativos);
         const envioIncerto = await tx.assinaturaDocumento.count({
           where: {
             modulo: 'FERIAS',
