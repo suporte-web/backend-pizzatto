@@ -1,5 +1,5 @@
 // AUTO-GERADO a partir da fonte canônica do backend AD.
-// SHA256 da fonte: bdf52b27ec8ff6d640b76c334d51bddde25ed10ab38913cc843059953dd15885
+// SHA256 da fonte: 98b7b6c2a1e4ff4c5ac07701340c2a0dfa5a5219223faa307508bd6c3221e9c2
 // Aliases preservam a API histórica deste backend; não definem estruturas de banco.
 
 generator client {
@@ -591,6 +591,8 @@ enum FilialFeriado {
   Registro                @map("Registro")
   Itupeva                 @map("Itupeva")
   Louveira                @map("Louveira")
+  Dourados                @map("Dourados")
+  Tatui                   @map("Tatui")
 
   @@schema("public")
 }

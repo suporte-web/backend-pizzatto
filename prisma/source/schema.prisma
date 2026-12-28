@@ -607,6 +607,8 @@ enum FilialFeriado {
   REGISTRO                @map("Registro")
   ITUPEVA                 @map("Itupeva")
   LOUVEIRA                @map("Louveira")
+  DOURADOS                @map("Dourados")
+  TATUI                   @map("Tatui")
 
   @@schema("public")
 }
